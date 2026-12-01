@@ -14,18 +14,6 @@ const RESPONSIVE: Record<string, number> = {
   '/images/products/nera-denim-cardholder-front.webp': 1400,
   '/images/products/nera-denim-cardholder-side.webp': 1400,
   '/images/products/paint-h-cardholder.webp': 1400,
-  '/images/products/firuza-turquoise-leather-cardholder-front.webp': 1400,
-  '/images/products/firuza-turquoise-leather-cardholder-angle.webp': 1400,
-  '/images/products/indigo-denim-cardholder-front.webp': 1400,
-  '/images/products/indigo-denim-cardholder-angle.webp': 1400,
-  '/images/products/pure-h-cream-leather-cardholder-front.webp': 1400,
-  '/images/products/pure-h-cream-leather-cardholder-angle.webp': 1400,
-  '/images/products/nera-blu-black-leather-cardholder-front.webp': 1400,
-  '/images/products/nera-blu-black-leather-cardholder-angle.webp': 1400,
-  '/images/products/paxta-ivory-leather-cardholder-front.webp': 1400,
-  '/images/products/paxta-ivory-leather-cardholder-angle.webp': 1400,
-  '/images/products/paxta-ivory-leather-cardholder-studio.webp': 1400,
-  '/images/products/vintage-denim-cardholder-front.webp': 1400,
 };
 
 /** srcset для фото (или undefined, если уменьшенной копии нет) */
