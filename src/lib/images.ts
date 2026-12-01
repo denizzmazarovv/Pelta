@@ -24,7 +24,7 @@ const RESPONSIVE: Record<string, number> = {
   '/images/products/nera-blu-black-leather-cardholder-angle.webp': 1400,
   '/images/products/paxta-ivory-leather-cardholder-front.webp': 1400,
   '/images/products/paxta-ivory-leather-cardholder-angle.webp': 1400,
-  '/images/products/paxta-ivory-leather-cardholder-side.webp': 1400,
+  '/images/products/paxta-ivory-leather-cardholder-studio.webp': 1400,
   '/images/products/vintage-denim-cardholder-front.webp': 1400,
 };
 

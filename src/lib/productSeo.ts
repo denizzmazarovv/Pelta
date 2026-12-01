@@ -147,19 +147,19 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       title: 'Чёрный кожаный кардхолдер Nera Blu — Pelta Nera',
       description:
         'Чёрный кардхолдер Nera Blu из натуральной кожи с синей строчкой и золотым знаком Pelta Nera. Ташкент, доставка по Узбекистану.',
-      alts: ['Чёрный кожаный кардхолдер Nera Blu с синей строчкой и золотым знаком', 'Кардхолдер Nera Blu сбоку: синий торец'],
+      alts: ['Чёрный кожаный кардхолдер Nera Blu с синей строчкой и синим торцом', 'Кардхолдер Nera Blu спереди с золотым знаком Pelta Nera'],
     },
     uz: {
       title: 'Nera Blu qora charm kartxolderi — Pelta Nera',
       description:
         'Ko‘k chokli va oltin belgili qora tabiiy charm Nera Blu kartxolderi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-      alts: ['Ko‘k chokli va oltin belgili qora charm Nera Blu kartxolderi', 'Nera Blu kartxolderi yon tomondan: ko‘k qirra'],
+      alts: ['Ko‘k chok va ko‘k qirrali qora charm Nera Blu kartxolderi', 'Nera Blu kartxolderi old tomondan, oltin Pelta Nera belgisi bilan'],
     },
     en: {
       title: 'Nera Blu Black Leather Cardholder — Pelta Nera',
       description:
         'A black genuine leather cardholder with blue stitching and a gold Pelta Nera mark. Tashkent, delivery across Uzbekistan.',
-      alts: ['Black leather Nera Blu cardholder with blue stitching and a gold mark', 'Nera Blu cardholder, side view of the blue edge'],
+      alts: ['Black leather Nera Blu cardholder with blue stitching and a blue edge', 'Nera Blu cardholder, front view with a gold Pelta Nera mark'],
     },
   },
   'ch-08': {
@@ -168,9 +168,9 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       description:
         'Кардхолдер Paxta из светлой натуральной кожи с красной ручной строчкой — подарок из кожи. Ташкент, доставка по Узбекистану.',
       alts: [
-        'Кардхолдер Paxta из светлой кожи с красной строчкой, вид спереди',
+        'Кардхолдер Paxta из светлой кожи с красной строчкой и красным торцом',
         'Кардхолдер Paxta сбоку: отделения для карт',
-        'Кардхолдер Paxta, красный торец и строчка крупным планом',
+        'Кардхолдер Paxta, вид спереди',
       ],
     },
     uz: {
@@ -178,9 +178,9 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       description:
         'Qizil qo‘lda tikilgan chokli och rangli tabiiy charm Paxta kartxolderi — charm sovg‘a. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
       alts: [
-        'Qizil chokli och rangli charm Paxta kartxolderi, old tomondan',
+        'Qizil chok va qizil qirrali och rangli charm Paxta kartxolderi',
         'Paxta kartxolderi yon tomondan: karta bo‘limlari',
-        'Paxta kartxolderi: qizil qirra va chok yaqindan',
+        'Paxta kartxolderi, old tomondan',
       ],
     },
     en: {
@@ -188,9 +188,9 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       description:
         'An ivory genuine leather cardholder with red hand stitching, a lasting leather gift. Tashkent, delivery across Uzbekistan.',
       alts: [
-        'Ivory leather Paxta cardholder with red stitching, front view',
+        'Ivory leather Paxta cardholder with red stitching and a red edge',
         'Paxta cardholder, side view of the card slots',
-        'Paxta cardholder, close-up of the red edge and stitching',
+        'Paxta cardholder, front view',
       ],
     },
   },

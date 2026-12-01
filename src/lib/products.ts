@@ -171,8 +171,8 @@ export const products: Product[] = [
     desc_en: 'A black genuine leather cardholder with blue edges and stitching and a gold Pelta Nera mark. Several card slots.',
     // Примерная цена — поменяйте здесь и в базе (pn_products)
     price: 690000,
-    image: '/images/products/nera-blu-black-leather-cardholder-front.webp',
-    gallery: ['/images/products/nera-blu-black-leather-cardholder-front.webp', '/images/products/nera-blu-black-leather-cardholder-angle.webp'],
+    image: '/images/products/nera-blu-black-leather-cardholder-angle.webp',
+    gallery: ['/images/products/nera-blu-black-leather-cardholder-angle.webp', '/images/products/nera-blu-black-leather-cardholder-front.webp'],
     onLight: true,
     colors: [DEFAULT_COLOR],
     // Размеры и вес примерные — уточните
@@ -190,8 +190,8 @@ export const products: Product[] = [
     desc_en: 'A cardholder in cotton-white genuine leather with red hand stitching and red edges. Several card slots.',
     // Примерная цена — поменяйте здесь и в базе (pn_products)
     price: 650000,
-    image: '/images/products/paxta-ivory-leather-cardholder-front.webp',
-    gallery: ['/images/products/paxta-ivory-leather-cardholder-front.webp', '/images/products/paxta-ivory-leather-cardholder-angle.webp', '/images/products/paxta-ivory-leather-cardholder-side.webp'],
+    image: '/images/products/paxta-ivory-leather-cardholder-studio.webp',
+    gallery: ['/images/products/paxta-ivory-leather-cardholder-studio.webp', '/images/products/paxta-ivory-leather-cardholder-angle.webp', '/images/products/paxta-ivory-leather-cardholder-front.webp'],
     onLight: true,
     colors: [DEFAULT_COLOR],
     // Размеры и вес примерные — уточните
