@@ -10,10 +10,20 @@ import { PRODUCT_SEO } from './productSeo';
  * сделайте обе копии и допишите сюда (или не дописывайте — тогда грузится оригинал).
  */
 const RESPONSIVE: Record<string, number> = {
-  '/images/products/nera-denim-cardholders-gift-box.webp': 1086,
-  '/images/products/nera-denim-cardholder-front.webp': 1400,
-  '/images/products/nera-denim-cardholder-side.webp': 1400,
+  '/images/products/nera-denim-cardholder-studio.webp': 1400,
   '/images/products/paint-h-cardholder.webp': 1400,
+  '/images/products/firuza-turquoise-leather-cardholder-front.webp': 1400,
+  '/images/products/firuza-turquoise-leather-cardholder-open.webp': 1400,
+  '/images/products/indigo-denim-cardholder-front.webp': 1400,
+  '/images/products/indigo-denim-cardholder-open.webp': 1400,
+  '/images/products/pure-h-cream-leather-cardholder-front.webp': 1400,
+  '/images/products/pure-h-cream-leather-cardholder-open.webp': 1400,
+  '/images/products/nera-blu-black-leather-cardholder-front.webp': 1400,
+  '/images/products/nera-blu-black-leather-cardholder-angle.webp': 1400,
+  '/images/products/paxta-ivory-leather-cardholder-front.webp': 1400,
+  '/images/products/paxta-ivory-leather-cardholder-angle.webp': 1400,
+  '/images/products/paxta-ivory-leather-cardholder-side.webp': 1400,
+  '/images/products/vintage-denim-cardholder-front.webp': 1400,
 };
 
 /** srcset для фото (или undefined, если уменьшенной копии нет) */

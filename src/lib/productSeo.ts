@@ -18,31 +18,19 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       title: 'Кардхолдер Nera Denim ручной работы — Pelta Nera',
       description:
         'Кардхолдер Nera Denim на шесть карт от Pelta Nera: компактный кожаный аксессуар ручной работы и удобный подарок. Ташкент, доставка по Узбекистану.',
-      alts: [
-        'Два кардхолдера Nera Denim в подарочной коробке Pelta Nera',
-        'Кардхолдер Nera Denim, вид спереди',
-        'Кардхолдер Nera Denim сбоку: отделения для карт',
-      ],
+      alts: ['Кардхолдер Nera Denim из денима с тёмно-синим кожаным верхом, вид спереди'],
     },
     uz: {
       title: 'Nera Denim kartxolderi, qo‘lda ishlangan — Pelta Nera',
       description:
         'Oltita karta uchun Nera Denim kartxolderi: qo‘lda ishlangan ixcham charm aksessuar va sovg‘a. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-      alts: [
-        'Pelta Nera sovg‘a qutisidagi ikkita Nera Denim kartxolderi',
-        'Nera Denim kartxolderi, old tomondan',
-        'Nera Denim kartxolderi yon tomondan: karta bo‘limlari',
-      ],
+      alts: ['Denim va to‘q ko‘k charm ustli Nera Denim kartxolderi, old tomondan'],
     },
     en: {
       title: 'Nera Denim Cardholder, Handmade — Pelta Nera',
       description:
         'The Nera Denim six-card holder by Pelta Nera: a compact handmade leather accessory and a thoughtful gift. Tashkent, delivery across Uzbekistan.',
-      alts: [
-        'Two Nera Denim cardholders in a Pelta Nera gift box',
-        'Nera Denim cardholder, front view',
-        'Nera Denim cardholder, side view of the card slots',
-      ],
+      alts: ['Nera Denim cardholder in denim with a dark blue leather top, front view'],
     },
   },
   'ch-02': {
@@ -80,6 +68,138 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       description:
         'An H-shaped genuine leather cardholder, hand-painted with splashes of colour. Every piece is one of a kind. Tashkent, delivery across Uzbekistan.',
       alts: ['H-shaped Paint H cardholder hand-painted with red, blue, white and brown splashes'],
+    },
+  },
+  'ch-04': {
+    ru: {
+      title: 'Бирюзовый кардхолдер Firuza из натуральной кожи — Pelta Nera',
+      description:
+        'Бирюзовый кардхолдер Firuza из натуральной кожи с золотым знаком Pelta Nera и ручной прострочкой. Ташкент, доставка по Узбекистану.',
+      alts: ['Бирюзовый кожаный кардхолдер Firuza с золотым знаком, вид спереди', 'Кардхолдер Firuza сверху: отделения для карт'],
+    },
+    uz: {
+      title: 'Firuza kartxolderi, tabiiy charm — Pelta Nera',
+      description:
+        'Oltin rangli Pelta Nera belgisi bilan firuza rangli tabiiy charm kartxolder, qo‘lda tikilgan. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: ['Oltin belgili firuza rangli charm Firuza kartxolderi, old tomondan', 'Firuza kartxolderi yuqoridan: karta bo‘limlari'],
+    },
+    en: {
+      title: 'Firuza Turquoise Leather Cardholder — Pelta Nera',
+      description:
+        'A turquoise genuine leather cardholder with a gold Pelta Nera mark and hand stitching. Tashkent, delivery across Uzbekistan.',
+      alts: ['Turquoise leather Firuza cardholder with a gold mark, front view', 'Firuza cardholder, top view of the card slots'],
+    },
+  },
+  'ch-05': {
+    ru: {
+      title: 'Кардхолдер Indigo из денима и кожи — Pelta Nera',
+      description:
+        'Кардхолдер Indigo из тёмного денима и коричневой натуральной кожи: компактный аксессуар для карт. Ташкент, доставка по Узбекистану.',
+      alts: ['Кардхолдер Indigo из тёмного денима с коричневым кожаным верхом, вид спереди', 'Кардхолдер Indigo сверху: отделения для карт'],
+    },
+    uz: {
+      title: 'Indigo kartxolderi, denim va charm — Pelta Nera',
+      description:
+        'To‘q indigo denim va jigarrang tabiiy charmdan Indigo kartxolderi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: ['To‘q denim va jigarrang charmdan Indigo kartxolderi, old tomondan', 'Indigo kartxolderi yuqoridan: karta bo‘limlari'],
+    },
+    en: {
+      title: 'Indigo Denim and Leather Cardholder — Pelta Nera',
+      description:
+        'The Indigo cardholder in dark denim and brown genuine leather: a compact card holder. Tashkent, delivery across Uzbekistan.',
+      alts: ['Indigo cardholder in dark denim with a brown leather top, front view', 'Indigo cardholder, top view of the card slots'],
+    },
+  },
+  'ch-06': {
+    ru: {
+      title: 'Кардхолдер Pure H из светлой кожи — Pelta Nera',
+      description:
+        'Кардхолдер Pure H в форме буквы H из светлой натуральной кожи с красными торцами. Ташкент, доставка по Узбекистану.',
+      alts: ['Кардхолдер Pure H в форме буквы H из светлой кожи с красной строчкой', 'Кардхолдер Pure H с раскрытым карманом'],
+    },
+    uz: {
+      title: 'Pure H kartxolderi, och rangli charm — Pelta Nera',
+      description:
+        'Qizil qirrali, och rangli tabiiy charmdan H shaklidagi Pure H kartxolderi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: ['Qizil chokli och rangli charmdan H shaklidagi Pure H kartxolderi', 'Ochiq cho‘ntakli Pure H kartxolderi'],
+    },
+    en: {
+      title: 'Pure H Light Leather Cardholder — Pelta Nera',
+      description:
+        'The H-shaped Pure H cardholder in light genuine leather with red edges. Tashkent, delivery across Uzbekistan.',
+      alts: ['H-shaped Pure H cardholder in light leather with red stitching', 'Pure H cardholder with the pocket open'],
+    },
+  },
+  'ch-07': {
+    ru: {
+      title: 'Чёрный кожаный кардхолдер Nera Blu — Pelta Nera',
+      description:
+        'Чёрный кардхолдер Nera Blu из натуральной кожи с синей строчкой и золотым знаком Pelta Nera. Ташкент, доставка по Узбекистану.',
+      alts: ['Чёрный кожаный кардхолдер Nera Blu с синей строчкой и золотым знаком', 'Кардхолдер Nera Blu сбоку: синий торец'],
+    },
+    uz: {
+      title: 'Nera Blu qora charm kartxolderi — Pelta Nera',
+      description:
+        'Ko‘k chokli va oltin belgili qora tabiiy charm Nera Blu kartxolderi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: ['Ko‘k chokli va oltin belgili qora charm Nera Blu kartxolderi', 'Nera Blu kartxolderi yon tomondan: ko‘k qirra'],
+    },
+    en: {
+      title: 'Nera Blu Black Leather Cardholder — Pelta Nera',
+      description:
+        'A black genuine leather cardholder with blue stitching and a gold Pelta Nera mark. Tashkent, delivery across Uzbekistan.',
+      alts: ['Black leather Nera Blu cardholder with blue stitching and a gold mark', 'Nera Blu cardholder, side view of the blue edge'],
+    },
+  },
+  'ch-08': {
+    ru: {
+      title: 'Кардхолдер Paxta из светлой кожи — Pelta Nera',
+      description:
+        'Кардхолдер Paxta из светлой натуральной кожи с красной ручной строчкой — подарок из кожи. Ташкент, доставка по Узбекистану.',
+      alts: [
+        'Кардхолдер Paxta из светлой кожи с красной строчкой, вид спереди',
+        'Кардхолдер Paxta сбоку: отделения для карт',
+        'Кардхолдер Paxta, красный торец и строчка крупным планом',
+      ],
+    },
+    uz: {
+      title: 'Paxta kartxolderi, och rangli charm — Pelta Nera',
+      description:
+        'Qizil qo‘lda tikilgan chokli och rangli tabiiy charm Paxta kartxolderi — charm sovg‘a. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: [
+        'Qizil chokli och rangli charm Paxta kartxolderi, old tomondan',
+        'Paxta kartxolderi yon tomondan: karta bo‘limlari',
+        'Paxta kartxolderi: qizil qirra va chok yaqindan',
+      ],
+    },
+    en: {
+      title: 'Paxta Ivory Leather Cardholder — Pelta Nera',
+      description:
+        'An ivory genuine leather cardholder with red hand stitching, a lasting leather gift. Tashkent, delivery across Uzbekistan.',
+      alts: [
+        'Ivory leather Paxta cardholder with red stitching, front view',
+        'Paxta cardholder, side view of the card slots',
+        'Paxta cardholder, close-up of the red edge and stitching',
+      ],
+    },
+  },
+  'ch-09': {
+    ru: {
+      title: 'Кардхолдер Vintage Denim из денима и кожи — Pelta Nera',
+      description:
+        'Кардхолдер Vintage Denim: выбеленный деним, коричневая натуральная кожа и тиснёный знак Pelta Nera. Ташкент, доставка по Узбекистану.',
+      alts: ['Кардхолдер Vintage Denim из выбеленного денима с коричневым кожаным верхом и тиснёным знаком'],
+    },
+    uz: {
+      title: 'Vintage Denim kartxolderi, denim va charm — Pelta Nera',
+      description:
+        'Oqartirilgan denim, jigarrang tabiiy charm va bo‘rttirilgan Pelta Nera belgisi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: ['Oqartirilgan denim va jigarrang charmdan, bo‘rttirilgan belgili Vintage Denim kartxolderi'],
+    },
+    en: {
+      title: 'Vintage Denim and Leather Cardholder — Pelta Nera',
+      description:
+        'Washed denim, brown genuine leather and an embossed Pelta Nera mark. Tashkent, delivery across Uzbekistan.',
+      alts: ['Vintage Denim cardholder in washed denim with a brown leather top and an embossed mark'],
     },
   },
   'kc-01': {
