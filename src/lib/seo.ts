@@ -53,9 +53,9 @@ const HOME_TITLE: Record<Lang, string> = {
 };
 
 const HOME_DESC: Record<Lang, string> = {
-  en: 'Premium genuine leather accessories by Pelta Nera: cardholders, key chains, bags and belts, made in Tashkent. Order online with delivery across Uzbekistan.',
-  ru: 'Премиальные изделия из натуральной кожи от Pelta Nera: кардхолдеры, брелоки, сумки и ремни. Купить кожаные аксессуары в Ташкенте, доставка по Узбекистану.',
-  uz: 'Pelta Nera — tabiiy charmdan premium aksessuarlar: kartxolderlar, breloklar, sumkalar va kamarlar. Toshkentda charm buyumlar, O‘zbekiston bo‘ylab yetkazib berish.',
+  en: 'Premium genuine leather cardholders by Pelta Nera: denim, hand-painted and classic leather card holders, made in Tashkent. Delivery across Uzbekistan.',
+  ru: 'Премиальные кардхолдеры из натуральной кожи от Pelta Nera: кожаные, с денимом и с ручной росписью. Купить в Ташкенте, доставка по Узбекистану.',
+  uz: 'Pelta Nera — tabiiy charmdan premium kartxolderlar: charm, denimli va qo‘lda bo‘yalgan. Toshkentda charm buyumlar, O‘zbekiston bo‘ylab yetkazib berish.',
 };
 
 /**

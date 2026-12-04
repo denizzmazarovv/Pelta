@@ -33,23 +33,6 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       alts: ['Nera Denim cardholder in denim with a dark blue leather top, front view'],
     },
   },
-  'ch-02': {
-    ru: {
-      title: 'Кардхолдер Pelta из натуральной кожи — Pelta Nera',
-      description:
-        'Минималистичный кардхолдер Pelta из кожи растительного дубления с отделением для купюр. Ручная работа, Ташкент, доставка по Узбекистану.',
-    },
-    uz: {
-      title: 'Pelta kartxolderi, tabiiy charm — Pelta Nera',
-      description:
-        'Banknot bo‘limli minimalistik Pelta kartxolderi, o‘simlik bilan oshlangan charmdan. Qo‘l mehnati, Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-    },
-    en: {
-      title: 'Pelta Leather Cardholder with Note Pocket — Pelta Nera',
-      description:
-        'A minimal vegetable-tanned leather cardholder with a note compartment, handmade by Pelta Nera in Tashkent. Delivery across Uzbekistan.',
-    },
-  },
   'ch-03': {
     ru: {
       title: 'Кардхолдер Paint H с ручной росписью — Pelta Nera',
@@ -200,91 +183,6 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       description:
         'Washed denim, brown genuine leather and an embossed Pelta Nera mark. Tashkent, delivery across Uzbekistan.',
       alts: ['Vintage Denim cardholder in washed denim with a brown leather top and an embossed mark'],
-    },
-  },
-  'kc-01': {
-    ru: {
-      title: 'Кожаный брелок для ключей Nera — Pelta Nera',
-      description:
-        'Брелок для ключей Nera из кожи растительного дубления, ручная работа. Небольшой кожаный аксессуар и подарок. Ташкент, доставка по Узбекистану.',
-    },
-    uz: {
-      title: 'Nera charm kalit breloki — Pelta Nera',
-      description:
-        'O‘simlik bilan oshlangan charmdan qo‘lda ishlangan Nera kalit breloki: kichik charm aksessuar va sovg‘a. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-    },
-    en: {
-      title: 'Nera Leather Key Chain, Handmade — Pelta Nera',
-      description:
-        'The Nera key chain in vegetable-tanned leather, made by hand: a small leather accessory and a gift. Tashkent, delivery across Uzbekistan.',
-    },
-  },
-  'bag-01': {
-    ru: {
-      title: 'Кожаная сумка через плечо Tashkent — Pelta Nera',
-      description:
-        'Городская сумка через плечо Tashkent из кожи растительного дубления, ручная работа. Со временем кожа приобретает патину. Доставка по Узбекистану.',
-    },
-    uz: {
-      title: 'Tashkent charm yelka sumkasi — Pelta Nera',
-      description:
-        'O‘simlik bilan oshlangan charmdan qo‘lda ishlangan Tashkent shahar yelka sumkasi; vaqt o‘tib patina kasb etadi. O‘zbekiston bo‘ylab yetkazib berish.',
-    },
-    en: {
-      title: 'Tashkent Leather Shoulder Bag, Handmade — Pelta Nera',
-      description:
-        'A handmade city shoulder bag in vegetable-tanned leather that develops a rich patina over time. By Pelta Nera, delivery across Uzbekistan.',
-    },
-  },
-  'bag-02': {
-    ru: {
-      title: 'Кожаный портфель Amir для документов — Pelta Nera',
-      description:
-        'Вместительный портфель Amir для документов из натуральной кожи. Структурный силуэт, ручная работа. Ташкент, доставка по Узбекистану.',
-    },
-    uz: {
-      title: 'Amir charm portfeli hujjatlar uchun — Pelta Nera',
-      description:
-        'Hujjatlar uchun tabiiy charmdan keng Amir portfeli: qat’iy siluet, qo‘l mehnati. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-    },
-    en: {
-      title: 'Amir Leather Portfolio for Documents — Pelta Nera',
-      description:
-        'The Amir portfolio in genuine leather: a generous, structured case for documents, made by hand. Tashkent, delivery across Uzbekistan.',
-    },
-  },
-  'belt-01': {
-    ru: {
-      title: 'Кожаный ремень Classic — Pelta Nera, Ташкент',
-      description:
-        'Классический ремень Classic из плотной натуральной кожи с лаконичной пряжкой. Купить кожаный ремень в Ташкенте, доставка по Узбекистану.',
-    },
-    uz: {
-      title: 'Classic charm kamari — Pelta Nera, Toshkent',
-      description:
-        'Zich tabiiy charmdan ixcham to‘qali klassik Classic kamari. Toshkentda charm kamar, O‘zbekiston bo‘ylab yetkazib berish.',
-    },
-    en: {
-      title: 'Classic Leather Belt — Pelta Nera, Tashkent',
-      description:
-        'A classic belt in firm genuine leather with an understated buckle. Order in Tashkent with delivery across Uzbekistan.',
-    },
-  },
-  'belt-02': {
-    ru: {
-      title: 'Кожаный ремень Heritage с ручной прострочкой — Pelta Nera',
-      description:
-        'Ремень Heritage из натуральной кожи с фигурной пряжкой и ручной прострочкой. Ташкент, доставка по Узбекистану.',
-    },
-    uz: {
-      title: 'Heritage charm kamari, qo‘lda tikilgan — Pelta Nera',
-      description:
-        'Shakldor to‘qali, qo‘lda tikilgan tabiiy charm Heritage kamari. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-    },
-    en: {
-      title: 'Heritage Hand-Stitched Leather Belt — Pelta Nera',
-      description:
-        'The Heritage belt in genuine leather with a sculpted buckle and hand stitching. Tashkent, delivery across Uzbekistan.',
     },
   },
 };
