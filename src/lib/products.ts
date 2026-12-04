@@ -31,11 +31,26 @@ export type Product = {
   onLight?: boolean;
   /** Отдельные фото на прозрачном/светлом фоне (кнопки на них тоже тёмно-синие). */
   lightImages?: string[];
+  /**
+   * Вариант одного изделия. Товары с одинаковым group — одно изделие с выбором
+   * (например, с росписью / без). values — выбранные опции этого варианта.
+   * hidden — не показывать отдельной плиткой в каталоге (выбирается на странице товара).
+   */
+  variant?: Variant;
 };
 
 const tan: ColorOption = { id: 'tan', colorKey: 'product.color_tan' };
 const black: ColorOption = { id: 'black', colorKey: 'product.color_black' };
 const cognac: ColorOption = { id: 'cognac', colorKey: 'product.color_cognac' };
+
+export type Variant = { group: string; values: Record<string, string>; hidden?: boolean };
+
+/** Порядок кнопок выбора. Подписи — в i18n.ts: opt.<опция> и opt.<опция>.<значение> */
+export const OPTION_ORDER: Record<string, string[]> = {
+  paint: ['none', 'splash'],
+  denim: ['outside', 'inside'],
+  leather: ['navy', 'brown'],
+};
 
 export const CATEGORIES: Category[] = ['cardholder', 'keychain', 'bag', 'belt'];
 export const DEFAULT_COLOR: ColorOption = { id: 'default', colorKey: 'product.color_default' };
@@ -58,8 +73,9 @@ export const products: Product[] = [
     image: '/images/products/nera-denim-cardholder-studio.webp',
     gallery: ['/images/products/nera-denim-cardholder-studio.webp'],
     onLight: true,
-    colors: [tan, cognac],
+    colors: [DEFAULT_COLOR],
     specs: { material: 'product.material_value', dimensions: '105 × 75 × 8 mm', weight: '48 g', handmade: true },
+    variant: { group: 'denim', values: { denim: 'outside', leather: 'navy' } },
     featured: true,
   },
   {
@@ -97,6 +113,27 @@ export const products: Product[] = [
     onLight: true,
     colors: [DEFAULT_COLOR],
     specs: { material: 'product.material_value', dimensions: '110 × 65 × 8 mm', weight: '45 g', handmade: true },
+    variant: { group: 'h', values: { paint: 'splash' } },
+    featured: true,
+  },
+  {
+    id: 'ch-06',
+    category: 'cardholder',
+    name_ru: 'Кардхолдер Pure H',
+    name_uz: 'Pure H kartxolderi',
+    name_en: 'Pure H Cardholder',
+    desc_ru: 'Кардхолдер в форме буквы H из светлой натуральной кожи с красными торцами и строчкой. Чистая версия модели Paint H — без росписи.',
+    desc_uz: 'Och rangli tabiiy charmdan H harfi shaklidagi kartxolder, qizil qirralar va chok bilan. Paint H modelining bo‘yoqsiz, toza varianti.',
+    desc_en: 'An H-shaped cardholder in light genuine leather with red edges and stitching. The clean, unpainted version of the Paint H.',
+    // Примерная цена — поменяйте здесь и в базе (pn_products)
+    price: 555000,
+    image: '/images/products/pure-h-cream-leather-cardholder-front.webp',
+    gallery: ['/images/products/pure-h-cream-leather-cardholder-front.webp', '/images/products/pure-h-cream-leather-cardholder-open.webp'],
+    onLight: true,
+    colors: [DEFAULT_COLOR],
+    // Размеры и вес примерные — уточните
+    specs: { material: 'product.material_value', dimensions: '110 × 65 × 8 mm', weight: '45 g', handmade: true },
+    variant: { group: 'h', values: { paint: 'none' } },
     featured: true,
   },
   {
@@ -135,25 +172,7 @@ export const products: Product[] = [
     colors: [DEFAULT_COLOR],
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_denim', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
-    featured: true,
-  },
-  {
-    id: 'ch-06',
-    category: 'cardholder',
-    name_ru: 'Кардхолдер Pure H',
-    name_uz: 'Pure H kartxolderi',
-    name_en: 'Pure H Cardholder',
-    desc_ru: 'Кардхолдер в форме буквы H из светлой натуральной кожи с красными торцами и строчкой. Чистая версия модели Paint H — без росписи.',
-    desc_uz: 'Och rangli tabiiy charmdan H harfi shaklidagi kartxolder, qizil qirralar va chok bilan. Paint H modelining bo‘yoqsiz, toza varianti.',
-    desc_en: 'An H-shaped cardholder in light genuine leather with red edges and stitching. The clean, unpainted version of the Paint H.',
-    // Примерная цена — поменяйте здесь и в базе (pn_products)
-    price: 590000,
-    image: '/images/products/pure-h-cream-leather-cardholder-front.webp',
-    gallery: ['/images/products/pure-h-cream-leather-cardholder-front.webp', '/images/products/pure-h-cream-leather-cardholder-open.webp'],
-    onLight: true,
-    colors: [DEFAULT_COLOR],
-    // Размеры и вес примерные — уточните
-    specs: { material: 'product.material_value', dimensions: '110 × 65 × 8 mm', weight: '45 g', handmade: true },
+    variant: { group: 'denim', values: { denim: 'inside', leather: 'brown' }, hidden: true },
     featured: true,
   },
   {
@@ -211,6 +230,7 @@ export const products: Product[] = [
     colors: [DEFAULT_COLOR],
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_denim', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
+    variant: { group: 'denim', values: { denim: 'outside', leather: 'brown' }, hidden: true },
     featured: true,
   },
   {

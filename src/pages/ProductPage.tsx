@@ -8,6 +8,8 @@ import { CONTACTS } from '../lib/config';
 import { ProductCard } from '../components/ProductCard';
 import { useHeaderHidden } from '../lib/useHeaderHidden';
 import { altFor, PAGE_SIZES, srcSetFor } from '../lib/images';
+import { isListed, optionsOf, pick, siblings } from '../lib/variants';
+import { navigate } from '../lib/router';
 
 const SWATCH: Record<string, string> = { tan: '#5a3a22', black: '#151515', cognac: '#8e4a1f' };
 
@@ -93,9 +95,13 @@ export function ProductPage({ id }: { id: string }) {
 
   const name = product[`name_${lang}`];
   const desc = product[`desc_${lang}`];
-  const related = products.filter((p) => p.id !== product.id && p.category === product.category)
-    .concat(products.filter((p) => p.category !== product.category))
+  // Похожие: без других вариантов этого же изделия и без скрытых вариантов
+  const sameItem = new Set(siblings(product, products).map((p) => p.id));
+  const listed = products.filter((p) => isListed(p) && p.id !== product.id && !sameItem.has(p.id));
+  const related = listed.filter((p) => p.category === product.category)
+    .concat(listed.filter((p) => p.category !== product.category))
     .slice(0, 4);
+  const options = optionsOf(product, products);
 
   function addToBag() {
     add(product!, color);
@@ -181,6 +187,35 @@ export function ProductPage({ id }: { id: string }) {
                   <Price {...priceOf(product)} />
                 </p>
               </Block>
+
+              {/* Варианты изделия: роспись, деним, цвет кожи. Каждый вариант — своя страница и цена */}
+              {options.map((o) => (
+                <Block key={o.key} title={t(`opt.${o.key}`)}>
+                  <div className="flex flex-wrap gap-2 mt-1.5">
+                    {o.values.map((v) => {
+                      const target = pick(product, products, o.key, v);
+                      const active = product.variant?.values[o.key] === v;
+                      if (!target) return null;
+                      return (
+                        <a
+                          key={v}
+                          href={href.product(target.id)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (!active) navigate(href.product(target.id), { replace: true });
+                          }}
+                          aria-current={active ? 'true' : undefined}
+                          className={`px-2.5 py-1 border font-mono text-[12px] transition-colors ${
+                            active ? 'border-burgundy text-burgundy' : 'border-ink/25 text-ink/80 hover:border-ink/60'
+                          }`}
+                        >
+                          {t(`opt.${o.key}.${v}`)}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </Block>
+              ))}
 
             {product.colors.length > 0 && (
               <Block title={t('product.color')}>

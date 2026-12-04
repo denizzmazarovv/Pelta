@@ -4,6 +4,7 @@ import { LANG_CODES, DEFAULT_LANG, pathFor, type Route } from './paths';
 import { formatPrice } from './format';
 import { PRODUCT_SEO } from './productSeo';
 import { isPhoto } from './images';
+import { isListed } from './variants';
 
 /**
  * Всё для поисковиков: заголовки, описания, разметка schema.org.
@@ -327,7 +328,7 @@ export function seoFor(route: Route, lang: Lang, product?: Product): Seo {
 
   switch (route.name) {
     case 'catalog': {
-      const list = publicProducts().filter((p) => route.category === 'all' || p.category === route.category);
+      const list = publicProducts().filter((p) => isListed(p) && (route.category === 'all' || p.category === route.category));
       const text = CATALOG_TEXT[lang][route.category];
       title = text.title;
       description = text.description;

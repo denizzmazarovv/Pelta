@@ -17,6 +17,7 @@ import {
   type Seo,
 } from '../src/lib/seo';
 import { altFor, CARD_SIZES, isPhoto, PAGE_SIZES, srcSetFor } from '../src/lib/images';
+import { isListed } from '../src/lib/variants';
 import { formatPrice } from '../src/lib/format';
 
 /**
@@ -45,7 +46,7 @@ function lcpImage(route: Route): { src: string; sizes: string } | undefined {
   if (route.name === 'product') p = findPublicProduct(route.id);
   else if (route.name === 'catalog') {
     // Тот же порядок, что в каталоге: сначала избранные
-    const list = publicProducts().filter((x) => route.category === 'all' || x.category === route.category);
+    const list = publicProducts().filter((x) => isListed(x) && (route.category === 'all' || x.category === route.category));
     p = [...list].sort((a, b) => Number(b.featured) - Number(a.featured))[0];
     sizes = CARD_SIZES;
   }
@@ -106,7 +107,7 @@ function body(route: Route, lang: Lang, seo: Seo): string {
   let main = '';
   switch (route.name) {
     case 'catalog': {
-      const list = publicProducts().filter((p) => route.category === 'all' || p.category === route.category);
+      const list = publicProducts().filter((p) => isListed(p) && (route.category === 'all' || p.category === route.category));
       const text = CATALOG_TEXT[lang][route.category];
       main = `<h1>${esc(text.h1)}</h1><p>${esc(text.intro)}</p><ul>${list.map(productItem).join('')}</ul>`;
       break;
@@ -211,6 +212,7 @@ function merchantFeed(lang: Lang): string {
       return [
         '    <item>',
         `      <g:id>${esc(p.id)}</g:id>`,
+        ...(p.variant ? [`      <g:item_group_id>${esc(p.variant.group)}</g:item_group_id>`] : []),
         `      <title>${esc(p[`name_${lang}`])}</title>`,
         `      <description>${esc(p[`desc_${lang}`])}</description>`,
         `      <link>${esc(link)}</link>`,

@@ -7,6 +7,7 @@ import { Mark } from '../components/Logo';
 import { ProductCard } from '../components/ProductCard';
 import { useHeaderHidden } from '../lib/useHeaderHidden';
 import { CATALOG_TEXT } from '../lib/seo';
+import { isListed } from '../lib/variants';
 
 type Sort = 'featured' | 'price_asc' | 'price_desc';
 
@@ -28,7 +29,9 @@ export function CatalogPage({ category }: { category: Category | 'all' }) {
 
 
   const list = useMemo(() => {
-    const base = category === 'all' ? products : products.filter((p) => p.category === category);
+    // Варианты одного изделия (например, деним) — одной плиткой
+    const shown = products.filter(isListed);
+    const base = category === 'all' ? shown : shown.filter((p) => p.category === category);
     const arr = [...base];
     if (sort === 'price_asc') arr.sort((a, b) => a.price - b.price);
     else if (sort === 'price_desc') arr.sort((a, b) => b.price - a.price);
