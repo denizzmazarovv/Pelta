@@ -62,7 +62,7 @@ export function ContactPage() {
 
   return (
     <div className="grid lg:grid-cols-2 min-h-[calc(100vh-50px)]">
-      <div className="bg-ash px-5 sm:px-10 lg:px-14 py-14 lg:py-24">
+      <div className="bg-paper px-5 sm:px-10 lg:px-14 py-14 lg:py-24">
         <h1 className="font-display uppercase text-[34px] leading-none">{t('contact.title')}</h1>
         <p className="font-mono text-[13px] text-ink/70 mt-6 max-w-[380px] leading-[1.7]">{t('contact.subtitle')}</p>
 

@@ -52,7 +52,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
   }
 
   return (
-    <div className="group relative bg-ash">
+    <div className="group relative bg-paper">
     <a href={href.product(product.id)} className="block" aria-label={name}>
       <div
         className="relative aspect-[7/9] bg-paper overflow-hidden"

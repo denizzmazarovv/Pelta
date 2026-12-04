@@ -42,7 +42,7 @@ export function CatalogPage({ category }: { category: Category | 'all' }) {
   const tabs: (Category | 'all')[] = ['all', ...categories];
 
   return (
-    <div className="bg-ash min-h-[calc(100vh-50px)] flex flex-col">
+    <div className="bg-paper min-h-[calc(100vh-50px)] flex flex-col">
       {/* Подзаголовок: знак, категории, фильтр */}
       <div
         className={`sticky z-40 bg-paper transition-[top] duration-300 ease-out ${

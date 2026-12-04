@@ -266,7 +266,7 @@ export function ProductPage({ id }: { id: string }) {
 
       {/* Похожие */}
       {related.length > 0 && (
-        <section className="bg-ash border-t-[3px] border-navy">
+        <section className="bg-paper border-t-[3px] border-navy">
           <h2 className="nav-caps px-5 py-5">{t('product.related')}</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4">
             {related.map((p) => (
