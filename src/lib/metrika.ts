@@ -5,7 +5,7 @@
  * нажали «Разрешить все» в окне cookies. Адреса Метрики автоматически добавляются в правила
  * безопасности (scripts/security.ts). Админка /admin в Метрику не отправляется.
  */
-export const METRIKA_ID = '';
+export const METRIKA_ID = '114925519';
 
 type Ym = ((id: number, method: string, ...args: unknown[]) => void) & { a?: unknown[]; l?: number };
 

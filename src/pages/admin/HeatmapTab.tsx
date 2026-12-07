@@ -12,26 +12,39 @@ import { Loading, Notice, Section, SourceTag, fmt } from './ui';
  * здесь — список страниц и переход к нужной карте выбранной страницы). Ничего не имитируем.
  */
 
-type MapKind = 'click' | 'scroll' | 'link' | 'webvisor';
+type MapKind = 'click' | 'scroll' | 'link' | 'form' | 'webvisor';
 const MAP_LABEL: Record<MapKind, string> = {
   click: 'Карта кликов',
   scroll: 'Карта скроллинга',
   link: 'Карта ссылок',
+  form: 'Аналитика форм',
   webvisor: 'Записи (Вебвизор)',
 };
 
-/** Адрес нужного отчёта Метрики для страницы */
+/**
+ * Интерфейс Метрики. Аккаунт владельца открыт на домене .uz — тот же Яндекс ID,
+ * разделы те же, что на metrika.yandex.ru.
+ */
+const METRIKA_UI = 'https://metrika.yandex.uz';
+
+/**
+ * Адрес отчёта Метрики (пути взяты из меню «Поведение» в интерфейсе Метрики).
+ * Карта открывается на нужной странице через параметр url; если Метрика его не примет,
+ * страницу можно выбрать в самой карте.
+ */
 export function metrikaMapUrl(kind: MapKind, counter: string, pageUrl: string) {
   const u = encodeURIComponent(pageUrl);
   switch (kind) {
     case 'click':
-      return `https://metrika.yandex.ru/stat/clickmap?id=${counter}&url=${u}`;
+      return `${METRIKA_UI}/inpage/click_map?id=${counter}&url=${u}`;
     case 'scroll':
-      return `https://metrika.yandex.ru/stat/form-analysis?id=${counter}&url=${u}&type=scroll`;
+      return `${METRIKA_UI}/inpage/scroll_map?id=${counter}&url=${u}`;
     case 'link':
-      return `https://metrika.yandex.ru/stat/linkmap?id=${counter}&url=${u}`;
+      return `${METRIKA_UI}/inpage/link_map?id=${counter}&url=${u}`;
+    case 'form':
+      return `${METRIKA_UI}/inpage/form_analysis?id=${counter}&url=${u}`;
     case 'webvisor':
-      return `https://metrika.yandex.ru/stat/visor?id=${counter}`;
+      return `${METRIKA_UI}/stat/visor?id=${counter}`;
   }
 }
 
@@ -92,6 +105,14 @@ export function HeatmapTab({ status, onConnect }: { status: Status | null; onCon
             {!/^\d+$/.test(METRIKA_ID) && (
               <p className="text-burgundy">Код счётчика ещё не установлен на сайт (src/lib/metrika.ts) — данные не собираются.</p>
             )}
+            <p className="text-burgundy">
+              Сейчас Яндекс Метрика работает в режиме ограниченной функциональности: записи Вебвизора и отчёты группы
+              «Поведение» с 11 октября 2026 могут отсутствовать. Счётчик данные собирает; когда Яндекс вернёт штатный режим,
+              карты станут доступны.{' '}
+              <a href="https://yandex.ru/support/metrica/ru/special-mode" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                Подробнее у Яндекса ↗
+              </a>
+            </p>
             <p className="text-mute">
               Карты строятся только по посетителям, разрешившим аналитику в окне cookies. Данные появляются через несколько часов после
               первых посещений.

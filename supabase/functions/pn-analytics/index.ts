@@ -16,7 +16,8 @@
  * Квоты: отчёты кэшируются (GA4 и Метрика — 10 минут, реальное время — 45 секунд) в pn_analytics_cache.
  *
  * Секреты (Edge Functions → Secrets):
- *   ANALYTICS_SECRET      — длинная случайная строка (шифрование токенов и подпись state)
+ *   ANALYTICS_SECRET      — необязательно: своя случайная строка ≥ 32 символов для шифрования токенов
+ *                           и подписи state; без него используется SUPABASE_SERVICE_ROLE_KEY
  *   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET — OAuth-клиент Google Cloud (тип «Веб-приложение»)
  *   YANDEX_CLIENT_ID, YANDEX_CLIENT_SECRET — приложение на oauth.yandex.ru (доступ metrika:read)
  *   SITE_URL              — необязательно, по умолчанию https://peltanera.com
@@ -60,8 +61,9 @@ const b64u = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '
 const unb64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 
 async function keys() {
-  const secret = env('ANALYTICS_SECRET');
-  if (secret.length < 32) throw new HttpError(500, 'На сервере не задан ANALYTICS_SECRET (минимум 32 символа)');
+  // Свой ключ ANALYTICS_SECRET (если задан) или служебный ключ проекта — он и так есть только на сервере
+  const secret = env('ANALYTICS_SECRET') || env('SUPABASE_SERVICE_ROLE_KEY');
+  if (secret.length < 32) throw new HttpError(500, 'На сервере нет ключа шифрования (ANALYTICS_SECRET)');
   const raw = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('pn-analytics-enc:' + secret)));
   const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
   const hmac = await crypto.subtle.importKey('raw', enc.encode('pn-analytics-state:' + secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
@@ -110,7 +112,7 @@ const CONFIG = {
   yandex: {
     id: () => env('YANDEX_CLIENT_ID'),
     secret: () => env('YANDEX_CLIENT_SECRET'),
-    authUrl: 'https://oauth.yandex.ru/authorize',
+    authUrl: 'https://oauth.yandex.uz/authorize',
     tokenUrl: 'https://oauth.yandex.ru/token',
     scope: '',
   },
@@ -173,7 +175,12 @@ const publicConn = (c: ConnRow | null) => ({
 async function accessToken(p: Provider): Promise<{ token: string; conn: ConnRow }> {
   const conn = await getConn(p);
   if (!conn?.tokens_enc) throw new HttpError(409, p === 'google' ? 'Google Analytics не подключён' : 'Яндекс Метрика не подключена');
-  let t = await decrypt<Tokens>(conn.tokens_enc);
+  let t: Tokens;
+  try {
+    t = await decrypt<Tokens>(conn.tokens_enc);
+  } catch {
+    throw new HttpError(409, 'Ключ шифрования на сервере изменился — переподключите аккаунт');
+  }
   if (t.expires_at - Date.now() < 60_000) {
     if (!t.refresh_token) throw new HttpError(409, 'Срок доступа истёк — переподключите аккаунт');
     try {

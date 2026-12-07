@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { call, type Conn, type Provider, type Status } from './api';
+import { GA4_PROPERTY_ID } from '../../lib/analytics';
+import { METRIKA_ID } from '../../lib/metrika';
 import { Loading, Notice, Section, SourceTag, fmtDateTime } from './ui';
 
 /** Подключение Google Analytics 4 и Яндекс Метрики через OAuth 2.0 (токены хранятся только на сервере) */
@@ -32,7 +34,8 @@ export function ConnectionsTab({ status, error, reload }: { status: Status | nul
 
 function Card({ provider, conn, configured, redirect, reload }: { provider: Provider; conn: Conn; configured: boolean; redirect: string; reload: () => void }) {
   const info = INFO[provider];
-  const [id, setId] = useState(conn.resource_id ?? '');
+  // Номера, заданные в коде сайта, подставляются, пока в подключении ничего не сохранено
+  const [id, setId] = useState(conn.resource_id ?? (provider === 'google' ? GA4_PROPERTY_ID : METRIKA_ID));
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
 
