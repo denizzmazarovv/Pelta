@@ -1167,7 +1167,7 @@ function chart(ids: Ids, opts: {
       chartType: opts.type,
       legendPosition: opts.series.length > 1 ? 'BOTTOM_LEGEND' : 'NO_LEGEND',
       headerCount: 1,
-      stackedType: opts.stacked ? 'STACKED' : 'NOT_STACKED',
+      ...(opts.stacked ? { stackedType: 'STACKED' } : {}),
       axis: [{ position: 'BOTTOM_AXIS' }, { position: 'LEFT_AXIS' }],
       domains: [{ domain: src(opts.domain, true) }],
       series: opts.series.map((s) => ({
@@ -1176,7 +1176,7 @@ function chart(ids: Ids, opts: {
         ...(s.color ? { colorStyle: { rgbColor: s.color } } : {}),
         ...(opts.type === 'LINE' ? { lineStyle: { width: 2 } } : {}),
       })),
-      lineSmoothing: opts.type === 'LINE',
+      ...(opts.type === 'LINE' ? { lineSmoothing: true } : {}),
     };
   }
   return {
