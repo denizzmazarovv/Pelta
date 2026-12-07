@@ -13,7 +13,7 @@ export const GA4_PROPERTY_ID = '567760103';
 
 type Gtag = (...args: unknown[]) => void;
 
-const isAdminPath = (p: string) => /^\/((ru|uz)\/)?admin(\/|$)/.test(p);
+const isAdminPath = (p: string) => /^\/((ru|uz)\/)?admin(\/|$)/i.test(p);
 let lastPath = '';
 
 export function loadGa4(id = GA4_ID) {

@@ -9,7 +9,7 @@ export const METRIKA_ID = '114925519';
 
 type Ym = ((id: number, method: string, ...args: unknown[]) => void) & { a?: unknown[]; l?: number };
 
-const isAdminPath = (p: string) => /^\/((ru|uz)\/)?admin(\/|$)/.test(p);
+const isAdminPath = (p: string) => /^\/((ru|uz)\/)?admin(\/|$)/i.test(p);
 let loaded = false;
 let lastUrl = '';
 

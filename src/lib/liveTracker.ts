@@ -24,7 +24,7 @@ const VID_KEY = 'pn_vid';
 type Kind = 'view' | 'focus' | 'beat' | 'leave';
 
 /** Админку не считаем */
-const isAdminPath = (p: string) => /^\/((ru|uz)\/)?admin(\/|$)/.test(p);
+const isAdminPath = (p: string) => /^\/((ru|uz)\/)?admin(\/|$)/i.test(p);
 
 let running = false;
 let visitor = '';

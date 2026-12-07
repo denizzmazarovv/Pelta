@@ -92,6 +92,8 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00
 const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const hourTz = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false }).format(new Date()));
 const ruDate = (s: string) => `${s.slice(8, 10)}.${s.slice(5, 7)}.${s.slice(0, 4)}`;
+/** Админка не входит в отчёты о страницах (в любом регистре) */
+const isAdminPath = (p: string) => /^\/((ru|uz)\/)?admin(\/|\?|$)/i.test(p || '');
 
 type Period = { from: string; to: string; prevFrom: string; prevTo: string; days: number };
 
@@ -442,6 +444,7 @@ async function gaFull(p: Period) {
   const pageMap = new Map<string, { name: string; title: string; value: number; users: number; engagement: number; keyEvents: number }>();
   for (const r of pages.rows ?? []) {
     const path = r.dimensionValues?.[0]?.value ?? '';
+    if (isAdminPath(path)) continue;
     const title = r.dimensionValues?.[1]?.value ?? '';
     const m = (i: number) => num(r.metricValues[i]?.value);
     const e = pageMap.get(path);
@@ -470,7 +473,7 @@ async function gaFull(p: Period) {
       .map((x) => ({ ...x, engagement: x.users ? x.engagement / x.users : 0 }))
       .sort((x, y) => y.value - x.value)
       .slice(0, 50),
-    landing: (landing.rows ?? []).map((r) => ({ name: r.dimensionValues?.[0]?.value ?? '', value: num(r.metricValues[0]?.value), keyEvents: num(r.metricValues[1]?.value) })),
+    landing: (landing.rows ?? []).map((r) => ({ name: r.dimensionValues?.[0]?.value ?? '', value: num(r.metricValues[0]?.value), keyEvents: num(r.metricValues[1]?.value) })).filter((r) => !isAdminPath(r.name)),
     events: gaRows(events),
     keyEvents: gaRows(keyEvents),
     daily: (daily.rows ?? []).map((r) => {
@@ -628,7 +631,7 @@ async function ymFull(p: Period, pagesLimit = 60) {
       name: x.dimensions[1]?.name ?? '',
       visits: num(x.metrics[0]),
     })),
-    pages: dimRows(pages),
+    pages: dimRows(pages).filter((r) => !isAdminPath(r.name)),
     devices: dimRows(devices),
     countries: dimRows(countries),
     cities: dimRows(cities),
@@ -1107,22 +1110,22 @@ function formatRequests(ids: Ids): Json[] {
     {
       repeatCell: {
         range: { sheetId: d, startRowIndex: 4, endRowIndex: 14, startColumnIndex: 0, endColumnIndex: 1 },
-        cell: { userEnteredFormat: { textFormat: { foregroundColor: C.ink, bold: true } } },
-        fields: 'userEnteredFormat.textFormat',
+        cell: { userEnteredFormat: { textFormat: { foregroundColor: C.ink, bold: true }, verticalAlignment: 'MIDDLE' } },
+        fields: 'userEnteredFormat(textFormat,verticalAlignment)',
       },
     },
     {
       repeatCell: {
         range: { sheetId: d, startRowIndex: 4, endRowIndex: 14, startColumnIndex: 1, endColumnIndex: 10 },
-        cell: { userEnteredFormat: { textFormat: { fontSize: 11 }, horizontalAlignment: 'RIGHT' } },
-        fields: 'userEnteredFormat(textFormat,horizontalAlignment)',
+        cell: { userEnteredFormat: { textFormat: { fontSize: 11 }, horizontalAlignment: 'RIGHT', verticalAlignment: 'MIDDLE' } },
+        fields: 'userEnteredFormat(textFormat,horizontalAlignment,verticalAlignment)',
       },
     },
     {
       repeatCell: {
         range: { sheetId: d, startRowIndex: 4, endRowIndex: 14, startColumnIndex: 10, endColumnIndex: 11 },
-        cell: { userEnteredFormat: { textFormat: { foregroundColor: C.mute, fontSize: 9 }, wrapStrategy: 'WRAP' } },
-        fields: 'userEnteredFormat(textFormat,wrapStrategy)',
+        cell: { userEnteredFormat: { textFormat: { foregroundColor: C.mute, fontSize: 9 }, wrapStrategy: 'WRAP', verticalAlignment: 'MIDDLE' } },
+        fields: 'userEnteredFormat(textFormat,wrapStrategy,verticalAlignment)',
       },
     },
     { updateDimensionProperties: { range: { sheetId: d, dimension: 'ROWS', startIndex: 0, endIndex: 1 }, properties: { pixelSize: 40 }, fields: 'pixelSize' } },
@@ -1602,7 +1605,7 @@ function writeReports(w: SheetWriter, c: Collected, rt: GaRt | null) {
   };
   for (const r of g?.pages ?? []) Object.assign(pg(r.name), { title: r.title, gv: r.value, gu: r.users, ge: r.engagement, gk: r.keyEvents });
   for (const r of y?.pages ?? []) Object.assign(pg(r.name), { yv: r.value, yu: r.users });
-  for (const r of o?.cur.pages ?? []) pg(r.name).ov = r.value;
+  for (const r of o?.cur.pages ?? []) if (!isAdminPath(r.name)) pg(r.name).ov = r.value;
   const pageRows = [...pages.values()].sort((a, b) => b.gv - a.gv || b.yv - a.yv || b.ov - a.ov).slice(0, 100);
   w.table(T('pages'), pageRows.map((r) => [
     r.path, r.title,
@@ -1671,7 +1674,7 @@ function writeLive(w: SheetWriter, now: OwnFull['now'] | null, rt: GaRt | null) 
   if (now) {
     const last = now.samples[now.samples.length - 1];
     w.cell(`${cellA1('live', 1, 1)}:B4`, [[now.online], [last ? last.active : ''], [stamp]]);
-    w.table(T('live_pages'), now.pages.slice(0, 30).map((r) => [r.name, r.value]));
+    w.table(T('live_pages'), now.pages.filter((r) => !isAdminPath(r.name)).slice(0, 30).map((r) => [r.name, r.value]));
     w.table(T('live_samples'), now.samples.map((s) => [serialTime(s.at), s.online, s.active]));
     w.cell(cellA1('dash', 7, 13), [[now.online]]);
   }
@@ -1756,7 +1759,18 @@ async function doReports(s: Settings, full: boolean, trigger: string): Promise<{
   writeReports(w, c, rt);
   if (c.o) writeLive(w, c.o.now, rt);
   let hist = 0;
-  if (full) hist = await writeHistory(w);
+  if (full) {
+    hist = await writeHistory(w);
+    // Оформление, добавленное после создания таблицы: KPI по центру строки (безопасно повторять)
+    const d = w.ids.sheets.dash;
+    w.bandUpdates.push({
+      repeatCell: {
+        range: { sheetId: d, startRowIndex: 4, endRowIndex: 14, startColumnIndex: 0, endColumnIndex: 11 },
+        cell: { userEnteredFormat: { verticalAlignment: 'MIDDLE' } },
+        fields: 'userEnteredFormat.verticalAlignment',
+      },
+    });
+  }
   await w.flush(s.sheet_id!);
   return {
     message: `период ${ruDate(p.from)}–${ruDate(p.to)}; в историю записано ${saved} значений${full ? `, лист истории: ${hist} строк` : ''}${c.notes.length ? '; ' + c.notes.join(', ') : ''}`,
@@ -1920,7 +1934,8 @@ async function dailyTelegram(trigger: 'manual' | 'cron') {
     lines.push(`Просмотры: ${fmtN(a.views)}${fmtD(a.views, b.views)}`);
     if (a.visits) lines.push(`Ср. длительность визита: ${fmtSec(a.avg_duration)}`);
     if (!now.error) lines.push(`Сейчас на сайте: ${(now.data as { online: number }).online}`);
-    if (a.pages.length) lines.push(`Страницы: ${a.pages.slice(0, 5).map((r) => `${tgEsc(r.name)} — ${r.value}`).join(', ')}`);
+    const pgs = a.pages.filter((r) => !isAdminPath(r.name));
+    if (pgs.length) lines.push(`Страницы: ${pgs.slice(0, 5).map((r) => `${tgEsc(r.name)} — ${r.value}`).join(', ')}`);
     if (a.sources.length) lines.push(`Источники: ${a.sources.slice(0, 5).map((r) => `${tgEsc(r.name)} — ${r.value}`).join(', ')}`);
     lines.push('');
   }
