@@ -148,6 +148,8 @@ Telegram-бота (`send-sms-telegram`: хук Supabase, вход в одно к
 - Админка: проверка доступа `pn_admin_check` (с записью отказов), ссылка на вход Google/Яндекса
   проверяется до перехода, текст ошибки из адреса очищается; `noindex, nofollow, noarchive`.
 - Живая аналитика не считает `/ADMIN`, `/Ru/Admin` (регистр букв).
+- Регистрация и вход по почте выключены (Supabase → Authentication → Providers → Email: Disabled).
+  Аккаунты создаются только по подтверждённому номеру телефона.
 
 **Журнал безопасности** — таблица `pn_security_log` (только в Supabase, клиентам недоступна,
 хранится 180 дней). События: `admin_denied`, `cron_forbidden`, `oauth_callback_denied`,
@@ -170,7 +172,5 @@ Telegram-бота (`send-sms-telegram`: хук Supabase, вход в одно к
 **Рекомендуется включить** (настройки Supabase и хостинга, см. отчёт аудита):
 - Authentication → Rate Limits: «token verifications» 30 → 10 за 5 минут (перебор кода).
 - Authentication → Attack Protection: Cloudflare Turnstile (ключ и в `src/lib/config.ts`).
-- Authentication → Sign In / Providers → Email: выключить, если вход по почте не нужен
-  (сейчас 0 аккаунтов с почтой; всё работает по номеру).
 - Для заголовков HSTS, X-Frame-Options/frame-ancestors, Permissions-Policy нужен прокси перед
   GitHub Pages (например Cloudflare): GitHub Pages их не отдаёт, а в `<meta>` они не работают.
