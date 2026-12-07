@@ -20,7 +20,8 @@ export function useSeoHead(route: Route, lang: Lang, product: Product | undefine
     const s = seoFor(route, lang, product);
     document.title = s.title;
     meta('name', 'description', s.description);
-    meta('name', 'robots', s.index ? 'index, follow, max-image-preview:large' : 'noindex, follow');
+    // Админка: не индексировать, не переходить по ссылкам, не хранить копию
+    meta('name', 'robots', s.index ? 'index, follow, max-image-preview:large' : route.name === 'admin' ? 'noindex, nofollow, noarchive, nosnippet' : 'noindex, follow');
     meta('property', 'og:title', s.title);
     meta('property', 'og:description', s.description);
     meta('property', 'og:url', abs(s.path));

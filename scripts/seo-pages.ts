@@ -275,7 +275,7 @@ export function seoPages(): Plugin {
       // Неизвестные адреса и закрытые товары: GitHub Pages отдаёт 404.html, сайт показывает страницу сам
       write(
         '404.html',
-        template.replace('<!--seo-head-->', `<title>${BRAND}</title>\n    <meta name="robots" content="noindex" />`)
+        template.replace('<!--seo-head-->', `<title>${BRAND}</title>\n    <meta name="robots" content="noindex, nofollow, noarchive" />`)
       );
       write('sitemap.xml', sitemap());
       write('robots.txt', ROBOTS);

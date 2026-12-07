@@ -2,6 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { call, type SheetSettings, type Status, type SyncLog } from './api';
 import { Loading, Notice, Section, SourceTag, fmtDateTime } from './ui';
 
+/** Переход на вход Google/Яндекса: только на их адреса (защита от подмены ссылки в ответе) */
+function goOAuth(url: string) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || !['accounts.google.com', 'oauth.yandex.uz', 'oauth.yandex.ru', 'oauth.yandex.com'].includes(u.hostname)) {
+    throw new Error('Неожиданный адрес входа');
+  }
+  window.location.href = u.href;
+}
+
 /**
  * Google Таблица «Website Analytics Dashboard»: подключение Google-аккаунта (доступ только к файлам, созданным приложением),
  * создание таблицы, обновление вручную и по расписанию, журнал синхронизаций.
@@ -67,7 +76,7 @@ export function SheetsTab({ status, reload }: { status: Status | null; reload: (
     run('connect', async () => {
       if (!s.sheet_id) await call('sheets_settings', { folder_name: folderMode === 'folder' ? folder : '' });
       const { url } = await call<{ url: string }>('oauth_start', { provider: 'sheets', return_to: window.location.pathname });
-      window.location.href = url;
+      goOAuth(url);
     });
   const sync = (kind: 'live' | 'reports' | 'full') =>
     run(kind, () => call<{ ok: boolean; message: string; seconds: number }>('sheets_sync', { kind }), (r) => {

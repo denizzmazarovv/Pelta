@@ -127,3 +127,50 @@
 - Скрипт Telegram (`telegram.org`) подключается только внутри Telegram (`public/tg.js`), в обычном
   браузере его нет. Встраивать сайт во фрейм по-прежнему нельзя, кроме Telegram Web (web.telegram.org).
 - Кнопка меню настраивается в @BotFather: Bot Settings → Menu Button.
+
+## Аудит безопасности (07.12.2026)
+
+Проверены: админка `/admin` и её API (`pn-analytics`, RPC `pn_live_*`), вход по номеру через
+Telegram-бота (`send-sms-telegram`: хук Supabase, вход в одно касание, мини-приложение), профили,
+заказы, баллы, роли, ключ Google-таблицы, права всех таблиц и функций в базе (RLS, GRANT).
+
+**Исправлено**
+- Смена номера телефона: код подтверждения уходил в Telegram владельца *старого* номера, поэтому
+  можно было привязать к своему аккаунту чужой (ещё не зарегистрированный) номер. Теперь при
+  `phone_change` код отправляется только владельцу *нового* номера (номер должен быть подтверждён им
+  в боте), иначе отказ. Смен номера в базе до исправления не было.
+- Старая таблица `orders`: любой посетитель мог записать в неё заказ от имени любого `user_id`.
+  Запись для клиентов закрыта, данные не тронуты.
+- `pn_sheet_register_key` был доступен всем (первый успевший регистрирует ключ админки таблицы).
+  Ключ уже зарегистрирован, функция закрыта для клиентов.
+- CORS функции входа: было `*`, теперь только peltanera.com (и localhost для разработки).
+- Ответы функций с токенами и данными админки: `Cache-Control: no-store`, `nosniff`.
+- Админка: проверка доступа `pn_admin_check` (с записью отказов), ссылка на вход Google/Яндекса
+  проверяется до перехода, текст ошибки из адреса очищается; `noindex, nofollow, noarchive`.
+- Живая аналитика не считает `/ADMIN`, `/Ru/Admin` (регистр букв).
+
+**Журнал безопасности** — таблица `pn_security_log` (только в Supabase, клиентам недоступна,
+хранится 180 дней). События: `admin_denied`, `cron_forbidden`, `oauth_callback_denied`,
+`otp_need_bot`, `otp_rate_limited`, `phone_change_code_sent`, `phone_change_refused`,
+`phone_change`, `role_change`, `admin_change`, `points_adjust`, `sheet_bad_key`,
+`sms_hook_bad_signature`, `tg_webhook_forbidden`, `tg_foreign_contact`, `login_check_failed`,
+`webapp_bad_auth`, `bot_job_forbidden`. Коды, токены и номера не пишутся (номер — маска или
+начало хеша, IP — хеш). Просмотр: SQL Editor →
+`select * from pn_security_log order by at desc limit 100;`
+
+**Тесты**: `tests/security/db_security_tests.sql` (только на локальной копии базы, на рабочей
+откажется запускаться), `tests/security/hook_test.ts` (`deno run -A tests/security/hook_test.ts`).
+
+**Смена ключа Google-таблицы** (если ключ утёк): 1) SQL Editor:
+`delete from pn_admin_keys where id = 1; grant execute on function pn_sheet_register_key(text) to anon;`
+2) Apps Script → Настройки проекта → удалить свойство `SHEET_ADMIN_KEY` → запустить `setupPeltaAdmin`
+(в журнале «Регистрация ключа: true»). 3) Сразу закрыть регистрацию:
+`revoke execute on function pn_sheet_register_key(text) from anon;`
+
+**Рекомендуется включить** (настройки Supabase и хостинга, см. отчёт аудита):
+- Authentication → Rate Limits: «token verifications» 30 → 10 за 5 минут (перебор кода).
+- Authentication → Attack Protection: Cloudflare Turnstile (ключ и в `src/lib/config.ts`).
+- Authentication → Sign In / Providers → Email: выключить, если вход по почте не нужен
+  (сейчас 0 аккаунтов с почтой; всё работает по номеру).
+- Для заголовков HSTS, X-Frame-Options/frame-ancestors, Permissions-Policy нужен прокси перед
+  GitHub Pages (например Cloudflare): GitHub Pages их не отдаёт, а в `<meta>` они не работают.

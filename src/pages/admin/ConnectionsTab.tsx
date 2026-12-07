@@ -4,6 +4,15 @@ import { GA4_PROPERTY_ID } from '../../lib/analytics';
 import { METRIKA_ID } from '../../lib/metrika';
 import { Loading, Notice, Section, SourceTag, fmtDateTime } from './ui';
 
+/** Переход на вход Google/Яндекса: только на их адреса (защита от подмены ссылки в ответе) */
+function goOAuth(url: string) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || !['accounts.google.com', 'oauth.yandex.uz', 'oauth.yandex.ru', 'oauth.yandex.com'].includes(u.hostname)) {
+    throw new Error('Неожиданный адрес входа');
+  }
+  window.location.href = u.href;
+}
+
 /** Подключение Google Analytics 4 и Яндекс Метрики через OAuth 2.0 (токены хранятся только на сервере) */
 
 const INFO: Record<'google' | 'yandex', { title: string; idLabel: string; idHint: string; idRe: RegExp }> = {
@@ -70,7 +79,7 @@ function Card({ provider, conn, configured, redirect, reload }: { provider: 'goo
   const connect = () =>
     run('connect', async () => {
       const { url } = await call<{ url: string }>('oauth_start', { provider, return_to: window.location.pathname });
-      window.location.href = url;
+      goOAuth(url);
     });
 
   const state = !conn.connected ? 'Не подключено' : conn.check_ok === false ? 'Подключено, но проверка не прошла' : 'Подключено';

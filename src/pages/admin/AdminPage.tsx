@@ -27,6 +27,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'connections', label: 'Настройки интеграций' },
 ];
 const CONNECTED: Record<string, string> = { google: 'Google Analytics 4', yandex: 'Яндекс Метрика', sheets: 'Google Таблицы' };
+/** Текст ошибки из адреса показываем только как короткий простой текст (без ссылок и разметки) */
+const safeText = (s: string | null) => (s ?? '').replace(/[<>"'`]/g, '').replace(/https?:\/\/\S+/gi, '').slice(0, 200);
 
 export default function AdminPage() {
   const { session, ready, openRegister } = useProfile();
@@ -47,19 +49,25 @@ export default function AdminPage() {
     if (q.get('connected'))
       return {
         tone: 'info',
-        text: `Подключено: ${CONNECTED[q.get('connected') ?? ''] ?? q.get('connected')}${q.get('created') ? '. Таблица «Website Analytics Dashboard» создана, данные загружаются (до минуты)' : ''}`,
+        text: `Подключено: ${CONNECTED[q.get('connected') ?? ''] ?? 'сервис'}${q.get('created') ? '. Таблица «Website Analytics Dashboard» создана, данные загружаются (до минуты)' : ''}`,
       };
-    if (q.get('oauth_error')) return { tone: 'error', text: `Подключение не удалось: ${q.get('oauth_error')}` };
+    if (q.get('oauth_error')) return { tone: 'error', text: `Подключение не удалось: ${safeText(q.get('oauth_error'))}` };
     return null;
   });
 
-  // Кто вошёл: админ или нет (решает база)
+  // Кто вошёл: админ или нет (решает база; отказ записывается в журнал безопасности).
+  // Это только выбор экрана: все данные админки отдаются сервером после своей проверки прав.
   useEffect(() => {
     if (!supabase || !session) {
       setAdmin(null);
       return;
     }
-    supabase.rpc('pn_is_admin').then(({ data }) => setAdmin(data === true));
+    const sb = supabase;
+    sb.rpc('pn_admin_check').then(({ data, error }) => {
+      if (!error) return setAdmin(data === true);
+      // База ещё без миграции 20261209 — старая проверка
+      sb.rpc('pn_is_admin').then(({ data: d }) => setAdmin(d === true));
+    });
   }, [session]);
 
   const loadStatus = useCallback(() => {

@@ -57,11 +57,15 @@ const siteUrl = () => (Deno.env.get('SITE_URL') || 'https://peltanera.com').repl
 /** Адрес мини-приложения: тот же сайт, с пометкой «открыто в Telegram» */
 const shopUrl = () => `${siteUrl()}/?tgapp=1`;
 
+// CORS: браузер разрешает вызовы только со страниц сайта (Allow-Origin ставится в Deno.serve по Origin).
+// Telegram и Supabase Auth вызывают функцию с сервера — для них CORS не нужен.
 const CORS = {
-  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  Vary: 'Origin',
 };
+const ALLOWED_ORIGINS = [/^https:\/\/peltanera\.com$/, /^https:\/\/www\.peltanera\.com$/, /^http:\/\/localhost:\d+$/, /^http:\/\/127\.0\.0\.1:\d+$/];
+const allowedOrigin = (origin: string | null) => (origin && ALLOWED_ORIGINS.some((r) => r.test(origin)) ? origin : null);
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 // Supabase Auth принимает ошибку хука только с HTTP 200: код для клиента передаётся в http_code.
@@ -115,6 +119,25 @@ const toE164 = (raw: string) => {
   return d.length >= 9 && d.length <= 15 ? `+${d}` : null;
 };
 const maskPhone = (p: string) => p.slice(0, 6) + ' *** ** ' + p.slice(-2);
+
+/**
+ * Журнал безопасности (таблица pn_security_log, видна только владельцу в Supabase).
+ * Никогда не пишем коды, токены, ключи входа и номера: номер — только первые 12 знаков его хеша,
+ * IP — первые 12 знаков HMAC-хеша.
+ */
+async function ipTag(req: Request | null): Promise<string | null> {
+  const ip = req?.headers.get('cf-connecting-ip') || req?.headers.get('x-real-ip') || (req?.headers.get('x-forwarded-for') ?? '').split(',')[0].trim();
+  return ip ? (await hmacHex(`pelta-ip:${env('TELEGRAM_BOT_TOKEN')}`, ip)).slice(0, 12) : null;
+}
+function secLog(kind: string, details: Record<string, unknown> = {}, req: Request | null = null, userId: string | null = null) {
+  background(
+    (async () => {
+      const ip = await ipTag(req);
+      await db().rpc('pn_sec_log', { p_kind: kind, p_user: userId, p_details: ip ? { ...details, ip } : details });
+    })(),
+  );
+}
+const tagOf = (hash: string) => hash.slice(0, 12);
 const isNonce = (s: unknown): s is string => typeof s === 'string' && /^[A-Za-z0-9_-]{40,60}$/.test(s);
 
 /** Проверочное число 10–99 из ключа входа. Сайт считает его так же (src/lib/telegramLogin.ts). */
@@ -312,6 +335,7 @@ async function confirmLogin(client: Client, chatId: number, req: { nonce_hash: s
 // ---------- 1. Обновления от Telegram ----------
 async function handleTelegram(req: Request) {
   if (!safeEqual(req.headers.get('x-telegram-bot-api-secret-token') ?? '', env('TELEGRAM_WEBHOOK_SECRET'))) {
+    secLog('tg_webhook_forbidden', {}, req);
     return new Response('forbidden', { status: 403 });
   }
   const update = await req.json().catch(() => null);
@@ -330,6 +354,8 @@ async function handleTelegram(req: Request) {
   // Контакт: подтверждение номера
   if (msg.contact) {
     if (!msg.from?.id || msg.contact.user_id !== msg.from.id) {
+      // Попытка подтвердить чужой номер (переслан контакт другого человека)
+      secLog('tg_foreign_contact', { chat: tagOf(await sha256(String(chatId))) });
       await tg('sendMessage', { chat_id: chatId, text: t.notOwn, reply_markup: shareKeyboard });
       return json({ ok: true });
     }
@@ -420,6 +446,7 @@ async function handleTelegram(req: Request) {
     }
     const nonce = await decrypt(login.nonce_enc);
     if (!nonce || Number(text) !== (await checkNumber(nonce))) {
+      secLog('login_check_failed', { chat: tagOf(await sha256(String(chatId))) });
       await client.from('pn_login_requests').update({ status: 'rejected' }).eq('nonce_hash', login.nonce_hash).eq('status', 'pending');
       await tg('sendMessage', { chat_id: chatId, text: t.checkFail, reply_markup: { remove_keyboard: true } });
       return json({ ok: true });
@@ -462,39 +489,67 @@ async function handleHook(req: Request) {
   const hookSecret = env('SEND_SMS_HOOK_SECRET');
   if (!hookSecret || !env('TELEGRAM_BOT_TOKEN')) return fail(500, 'SERVER_NOT_CONFIGURED');
 
-  let user: { phone?: string };
-  let sms: { otp?: string };
+  type HookUser = { id?: string; phone?: string; new_phone?: string };
+  type HookSms = { otp?: string; sms_type?: string; phone?: string };
+  let user: HookUser;
+  let sms: HookSms;
   try {
     const wh = new Webhook(hookSecret.replace('v1,whsec_', ''));
-    ({ user, sms } = wh.verify(await req.text(), Object.fromEntries(req.headers)) as {
-      user: { phone?: string };
-      sms: { otp?: string };
-    });
+    ({ user, sms } = wh.verify(await req.text(), Object.fromEntries(req.headers)) as { user: HookUser; sms: HookSms });
   } catch {
+    secLog('sms_hook_bad_signature', {}, req);
     return fail(401, 'INVALID_SIGNATURE');
   }
 
-  const phone = toE164(user?.phone ?? '');
+  // Куда отправлять код. При смене номера (sms_type = phone_change) код должен прийти
+  // на НОВЫЙ номер: иначе владелец старого номера подтвердил бы чужой номер своим кодом.
+  const smsType = String(sms?.sms_type ?? '');
+  const newPhone = toE164(user?.new_phone ?? '');
+  const isChange = smsType === 'phone_change';
+  if (!isChange && !smsType && newPhone) {
+    // Старый формат хука без типа, но идёт смена номера — не рискуем, код не отправляем
+    secLog('phone_change_refused', { reason: 'no_sms_type' }, null, user?.id ?? null);
+    return fail(400, 'PHONE_CHANGE_UNSUPPORTED');
+  }
+  let target: string | null;
+  if (isChange) {
+    target = newPhone;
+    const smsPhone = toE164(sms?.phone ?? '');
+    if (!target || (smsPhone && smsPhone !== target)) {
+      secLog('phone_change_refused', { reason: 'target_mismatch' }, null, user?.id ?? null);
+      return fail(400, 'PHONE_INVALID');
+    }
+  } else {
+    target = toE164(sms?.phone || user?.phone || '');
+  }
   const otp = String(sms?.otp ?? '');
-  if (!phone) return fail(400, 'PHONE_INVALID');
+  if (!target) return fail(400, 'PHONE_INVALID');
+  const phone: string = target;
   if (!/^\d{4,8}$/.test(otp)) return fail(400, 'OTP_INVALID');
 
   const client = db();
   const hash = await phoneHash(phone);
 
-  // Автоматический вход через бота: код не отправляем, а отдаём серверу (см. handleClaim)
-  const { data: claiming } = await client
-    .from('pn_login_requests')
-    .update({ otp_enc: await encrypt(otp) })
-    .eq('phone_hash', hash)
-    .eq('status', 'claiming')
-    .gt('confirmed_at', new Date(Date.now() - LOGIN_TTL_MS).toISOString())
-    .select('nonce_hash');
-  if (claiming?.length) return json({});
+  // Автоматический вход через бота: код не отправляем, а отдаём серверу (см. handleClaim).
+  // Только для входа: при смене номера код всегда уходит владельцу нового номера.
+  if (!isChange) {
+    const { data: claiming } = await client
+      .from('pn_login_requests')
+      .update({ otp_enc: await encrypt(otp) })
+      .eq('phone_hash', hash)
+      .eq('status', 'claiming')
+      .gt('confirmed_at', new Date(Date.now() - LOGIN_TTL_MS).toISOString())
+      .select('nonce_hash');
+    if (claiming?.length) return json({});
+  }
 
   // Номер должен быть подтверждён в боте
   const { data: link } = await client.from('pn_telegram_links').select('chat_id').eq('phone_hash', hash).maybeSingle();
-  if (!link?.chat_id) return fail(400, 'NEED_BOT');
+  if (!link?.chat_id) {
+    // Код запрошен на номер, который владелец не подтверждал в боте (или чужой номер при смене)
+    secLog(isChange ? 'phone_change_refused' : 'otp_need_bot', { ph: tagOf(hash), type: smsType || 'sms' }, null, user?.id ?? null);
+    return fail(400, 'NEED_BOT');
+  }
 
   // Лимиты (атомарно в базе)
   const dailyLimit = Number(env('OTP_DAILY_LIMIT') || '300') || 300;
@@ -505,8 +560,11 @@ async function handleHook(req: Request) {
     p_global_day: dailyLimit,
   });
   if (error) return fail(500, 'RATE_LIMIT_UNAVAILABLE');
-  if (verdict === 'phone_hour' || verdict === 'phone_day') return fail(429, 'TOO_MANY_CODES');
-  if (verdict === 'global_day') return fail(429, 'DAILY_LIMIT');
+  if (verdict === 'phone_hour' || verdict === 'phone_day' || verdict === 'global_day') {
+    secLog('otp_rate_limited', { ph: tagOf(hash), verdict, type: smsType || 'sms' }, null, user?.id ?? null);
+    return fail(429, verdict === 'global_day' ? 'DAILY_LIMIT' : 'TOO_MANY_CODES');
+  }
+  if (isChange) secLog('phone_change_code_sent', { ph: tagOf(hash) }, null, user?.id ?? null);
 
   // Язык клиента здесь неизвестен — отправляем на русском и английском
   const text = `${T.ru.code.replace('{code}', otp)}\n\n— — —\n\n${T.en.code.replace('{code}', otp)}`;
@@ -545,6 +603,7 @@ async function takeJob(client: Client, token: unknown): Promise<'ok' | 'bad_requ
     .eq('token_hash', await sha256(token))
     .gt('created_at', new Date(Date.now() - 3600 * 1000).toISOString())
     .select('token_hash');
+  if (!job?.length) secLog('bot_job_forbidden');
   return job?.length ? 'ok' : 'forbidden';
 }
 
@@ -696,10 +755,13 @@ async function verifyInitData(initData: string): Promise<TgUser | null> {
   }
 }
 
-async function handleWebApp(body: { initData?: unknown; create?: unknown } | null) {
+async function handleWebApp(req: Request, body: { initData?: unknown; create?: unknown } | null) {
   const reply = (b: Record<string, unknown>) => json(b, 200, CORS);
   const user = await verifyInitData(typeof body?.initData === 'string' ? body.initData : '');
-  if (!user) return reply({ status: 'bad_auth' });
+  if (!user) {
+    secLog('webapp_bad_auth', {}, req);
+    return reply({ status: 'bad_auth' });
+  }
 
   const client = db();
   const { data: link } = await client
@@ -755,7 +817,7 @@ async function handleWebApp(body: { initData?: unknown; create?: unknown } | nul
   });
 }
 
-Deno.serve(async (req) => {
+async function route(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'POST') return new Response('ok', { status: 200 });
   if (req.headers.has('x-telegram-bot-api-secret-token')) return handleTelegram(req);
@@ -765,6 +827,21 @@ Deno.serve(async (req) => {
   if (action === 'sync_tg') return handleSync(req);
   if (action === 'setup_menu') return handleSetupMenu(req);
   const body = await req.json().catch(() => null);
-  if (body?.action === 'webapp') return handleWebApp(body);
+  if (body?.action === 'webapp') return handleWebApp(req, body);
   return handleClaim(body);
+}
+
+Deno.serve(async (req) => {
+  const res = await route(req);
+  const headers = new Headers(res.headers);
+  // Ответы (в том числе с токенами входа) не кэшируются
+  headers.set('Cache-Control', 'no-store');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  // Ответ читают только страницы сайта
+  const origin = allowedOrigin(req.headers.get('Origin'));
+  if (origin) {
+    headers.set('Access-Control-Allow-Origin', origin);
+    headers.set('Vary', 'Origin');
+  }
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 });

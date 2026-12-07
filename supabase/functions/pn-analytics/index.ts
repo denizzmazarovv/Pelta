@@ -2142,7 +2142,9 @@ async function oauthCallback(path: 'google' | 'yandex', url: URL): Promise<Respo
     await check('sheets');
     return go(`connected=sheets${created ? '&created=1' : ''}`);
   } catch (e) {
-    return go(`oauth_error=${encodeURIComponent((e as Error).message).slice(0, 300)}`);
+    const msg = (e as Error).message || '';
+    if (/неверная подпись|нет прав администратора|Unexpected|JSON|base64/i.test(msg)) secLog('oauth_callback_denied', { provider: path, reason: msg.slice(0, 60) });
+    return go(`oauth_error=${encodeURIComponent(msg).slice(0, 300)}`);
   }
 }
 
@@ -2170,13 +2172,22 @@ async function disconnect(p: Provider) {
 }
 
 // ---------- вход администратора ----------
-async function requireAdmin(req: Request): Promise<string> {
+/** Журнал безопасности (pn_security_log). Без токенов, кодов и ключей. */
+function secLog(kind: string, details: Record<string, unknown> = {}, userId: string | null = null) {
+  background(Promise.resolve(db().rpc('pn_sec_log', { p_kind: kind, p_user: userId, p_details: details })));
+}
+
+async function requireAdmin(req: Request, action: string): Promise<string> {
   const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!jwt) throw new HttpError(401, 'Нужен вход');
+  if (!jwt || jwt.length > 4000) throw new HttpError(401, 'Нужен вход');
   const { data, error } = await db().auth.getUser(jwt);
   if (error || !data.user) throw new HttpError(401, 'Вход истёк — войдите снова');
   const { data: adm } = await db().from('pn_admins').select('user_id').eq('user_id', data.user.id).maybeSingle();
-  if (!adm) throw new HttpError(403, 'Нет прав администратора');
+  if (!adm) {
+    // Вошедший пользователь без прав пытается вызвать API админки
+    secLog('admin_denied', { via: 'pn-analytics', action: String(action ?? '').slice(0, 40) }, data.user.id);
+    throw new HttpError(403, 'Нет прав администратора');
+  }
   return data.user.id;
 }
 
@@ -2226,7 +2237,9 @@ async function updateSettings(body: Json) {
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   const h = cors(req.headers.get('Origin'));
-  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...h, 'Content-Type': 'application/json' } });
+  // Ответы с данными админки и токенами не кэшируются ни браузером, ни прокси
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...h, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 
   if (req.method === 'OPTIONS') return new Response('ok', { headers: h });
 
@@ -2238,19 +2251,23 @@ Deno.serve(async (req) => {
   if (/\/cron\/?$/.test(url.pathname)) {
     try {
       const s = await getSettings();
-      if (!safeEqual(req.headers.get('x-pn-cron') ?? '', s.cron_token)) return json({ error: 'forbidden' }, 403);
+      if (!safeEqual(req.headers.get('x-pn-cron') ?? '', s.cron_token)) {
+        secLog('cron_forbidden', {});
+        return json({ error: 'forbidden' }, 403);
+      }
       const body = await req.json().catch(() => ({}));
       if (body.task === 'telegram') return json(await dailyTelegram('cron'));
       return json({ done: await tick() });
     } catch (e) {
       console.error(e);
-      return json({ error: (e as Error).message }, 500);
+      // Текст внутренней ошибки наружу не отдаём
+      return json({ error: 'internal' }, 500);
     }
   }
 
   try {
-    const userId = await requireAdmin(req);
     const body = await req.json().catch(() => ({}));
+    const userId = await requireAdmin(req, body?.action);
     const p = body.provider;
     switch (body.action) {
       case 'status':
