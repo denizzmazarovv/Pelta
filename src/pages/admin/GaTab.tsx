@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { call, type GaRealtime, type GaReport, type Range, type Status } from './api';
-import { Bars, Loading, Notice, RangePicker, Section, Stat, fmt, fmtTime } from './ui';
+import { call, type GaRealtime, type GaReport, type Period, type Status } from './api';
+import { Bars, Loading, Notice, PeriodPicker, Section, Stat, StatCmp, fmt, fmtPct, fmtSec, fmtTime, ruDate } from './ui';
 
 /**
- * Google Analytics 4: отчёты (Data API, runReport) и реальное время (Realtime API).
+ * Google Analytics 4: отчёты (Data API) за любой период со сравнением с предыдущим и реальное время (Realtime API).
  * Все данные — только через серверную функцию pn-analytics; токены в браузер не попадают.
  */
-export function GaTab({ status, onConnect }: { status: Status | null; onConnect: () => void }) {
+export function GaTab({ status, onConnect, period, setPeriod }: { status: Status | null; onConnect: () => void; period: Period; setPeriod: (p: Period) => void }) {
   const conn = status?.google;
   const ready = !!conn?.connected && !!conn.resource_id;
   if (!status) return <Loading />;
@@ -15,14 +15,14 @@ export function GaTab({ status, onConnect }: { status: Status | null; onConnect:
       <Notice tone="warn">
         Google Analytics 4 ещё не подключён{conn?.connected ? ': укажите GA4 Property ID' : ''}.{' '}
         <button onClick={onConnect} className="underline underline-offset-2">
-          Открыть «Подключения»
+          Открыть «Настройки интеграций»
         </button>
       </Notice>
     );
   return (
     <div className="space-y-4">
       <Realtime />
-      <Report />
+      <Report period={period} setPeriod={setPeriod} />
     </div>
   );
 }
@@ -56,27 +56,14 @@ function Realtime() {
             <Stat label="Просмотры за 30 минут" value={fmt(rt.views30)} />
           </div>
           <div className="grid lg:grid-cols-2 gap-4">
-            <div>
-              <h3 className="font-mono text-[12px] text-mute mb-2">Страницы (по заголовку, 30 мин)</h3>
-              <Bars rows={rt.pages} empty="Сейчас просмотров нет" />
-            </div>
-            <div>
-              <h3 className="font-mono text-[12px] text-mute mb-2">События (30 мин)</h3>
-              <Bars rows={rt.events} empty="Событий нет" />
-            </div>
-            <div>
-              <h3 className="font-mono text-[12px] text-mute mb-2">Устройства</h3>
-              <Bars rows={rt.devices} empty="—" />
-            </div>
-            <div>
-              <h3 className="font-mono text-[12px] text-mute mb-2">Страны</h3>
-              <Bars rows={rt.countries} empty="—" />
-            </div>
+            <Block title="Страницы (по заголовку, 30 мин)" rows={rt.pages} empty="Сейчас просмотров нет" />
+            <Block title="События (30 мин)" rows={rt.events} empty="Событий нет" />
+            <Block title="Устройства" rows={rt.devices} empty="—" />
+            <Block title="Страны" rows={rt.countries} empty="—" />
           </div>
           <Notice>
-            Источники трафика в реальном времени GA4 не отдаёт — они есть в отчёте ниже. Данные реального времени GA4 — это число
-            пользователей, от которых пришли события за последние минуты, а не точный список тех, кто сейчас на сайте: для этого есть
-            вкладка «Онлайн».
+            Реальное время GA4 — это число пользователей, от которых пришли события за последние минуты, а не точный список тех, кто сейчас
+            на сайте: для этого есть вкладка «Онлайн». Источники трафика в реальном времени GA4 не отдаёт — они в отчёте ниже.
           </Notice>
         </div>
       )}
@@ -84,44 +71,56 @@ function Realtime() {
   );
 }
 
-function Report() {
-  const [range, setRange] = useState<Range>('7d');
+function Report({ period, setPeriod }: { period: Period; setPeriod: (p: Period) => void }) {
   const [r, setR] = useState<GaReport | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     setR(null);
     setError('');
-    call<GaReport>('ga_report', { range })
+    call<GaReport>('ga_report', period)
       .then(setR)
       .catch((e) => setError(e.message));
-  }, [range]);
+  }, [period]);
 
+  const c = r?.totals.cur;
+  const p = r?.totals.prev;
   return (
-    <Section title="Отчёт за период" source="GA4 Data API" right={<RangePicker value={range} onChange={setRange} />}>
+    <Section title="Отчёт за период" source="GA4 Data API" right={<PeriodPicker value={period} onChange={setPeriod} />}>
       {error && <Notice tone="error">{error}</Notice>}
       {!r && !error && <Loading />}
-      {r && (
+      {r && c && p && (
         <div className="space-y-5">
+          <p className="font-mono text-[11px] text-mute">
+            {ruDate(r.period.from)} – {ruDate(r.period.to)} · сравнение с {ruDate(r.period.prevFrom)} – {ruDate(r.period.prevTo)}
+          </p>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
-            <Stat label="Активные пользователи" value={fmt(r.totals.activeUsers)} />
-            <Stat label="Новые пользователи" value={fmt(r.totals.newUsers)} />
-            <Stat label="Сеансы" value={fmt(r.totals.sessions)} />
-            <Stat label="Просмотры страниц" value={fmt(r.totals.screenPageViews)} />
-            <Stat label="Ключевые события" value={fmt(r.totals.keyEvents)} />
+            <StatCmp label="Активные пользователи" cur={c.activeUsers} prev={p.activeUsers} />
+            <StatCmp label="Всего пользователей" cur={c.totalUsers} prev={p.totalUsers} />
+            <StatCmp label="Новые пользователи" cur={c.newUsers} prev={p.newUsers} />
+            <StatCmp label="Возвращающиеся" cur={c.returningUsers} prev={p.returningUsers} />
+            <StatCmp label="Сеансы" cur={c.sessions} prev={p.sessions} />
+            <StatCmp label="Просмотры" cur={c.screenPageViews} prev={p.screenPageViews} />
+            <StatCmp label="Вовлечённость" cur={c.engagementRate} prev={p.engagementRate} format={fmtPct} />
+            <StatCmp label="Ср. время вовлечения" cur={c.avgEngagementTime} prev={p.avgEngagementTime} format={fmtSec} hint="на пользователя" />
+            <StatCmp label="Ключевые события" cur={c.keyEvents} prev={p.keyEvents} />
+            <StatCmp label="Конверсия сеансов" cur={c.sessionKeyEventRate} prev={p.sessionKeyEventRate} format={fmtPct} />
           </div>
           <div className="grid lg:grid-cols-2 gap-5">
-            <Block title="Источники трафика (сеансы)" rows={r.sources} />
-            <Block title="Каналы (сеансы)" rows={r.channels} />
-            <Block title="Популярные страницы (просмотры)" rows={r.pages} />
+            <Block title="Каналы трафика (сеансы)" rows={r.channels} />
+            <Block title="Источники (сеансы)" rows={r.sources} />
+            <Block title="Популярные страницы (просмотры)" rows={r.pages.slice(0, 15)} />
+            <Block title="Страницы входа (сеансы)" rows={r.landing.slice(0, 15)} />
             <Block title="Устройства (пользователи)" rows={r.devices} />
-            <Block title="Страны (пользователи)" rows={r.countries} />
-            <Block title="Города (пользователи)" rows={r.cities} />
+            <Block title="Страны (пользователи)" rows={r.countries.slice(0, 15)} />
+            <Block title="Города (пользователи)" rows={r.cities.slice(0, 15)} />
+            <Block title="Активность по часам (пользователи, Ташкент)" rows={r.hours.map((h) => ({ name: `${h.name.padStart(2, '0')}:00`, value: h.value }))} />
             <Block title="События" rows={r.events} />
             <Block title="Ключевые события (конверсии)" rows={r.keyEvents} empty="Ключевые события не настроены или ещё не срабатывали" />
           </div>
           <p className="font-mono text-[10px] text-mute">
             GA4 обрабатывает данные с задержкой: за сегодня и вчера цифры могут меняться до 24–48 часов. Обновлено {fmtTime(r.fetched_at)}
-            {r.cached ? ' (из кэша, обновляется раз в 10 минут ради квот API)' : ''}.
+            {r.cached ? ' (из кэша, обновляется раз в 10 минут ради квот API)' : ''}
+            {r.quota_left != null ? ` · остаток квоты API: ${fmt(r.quota_left)} токенов в час` : ''}.
           </p>
         </div>
       )}
@@ -129,7 +128,7 @@ function Report() {
   );
 }
 
-function Block({ title, rows, empty }: { title: string; rows: GaReport['pages']; empty?: string }) {
+function Block({ title, rows, empty }: { title: string; rows: { name: string; value: number }[]; empty?: string }) {
   return (
     <div>
       <h3 className="font-mono text-[12px] text-mute mb-2">{title}</h3>

@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import type { Range, Row } from './api';
-import { RANGE_LABEL } from './api';
+import { useState, type ReactNode } from 'react';
+import type { Period, Preset, Row } from './api';
+import { PRESET_LABEL, presetPeriod, todayTz } from './api';
 
 /** Небольшие элементы админки — в стиле сайта: моноширинный шрифт, тонкие линии, бордовый акцент */
 
@@ -58,23 +58,78 @@ export function Bars({ rows, empty = 'Нет данных за период', un
   );
 }
 
-export function RangePicker({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
+/** Период: быстрые варианты и свои даты. Сервер сравнивает с предыдущим периодом такой же длины. */
+export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
+  const [custom, setCustom] = useState(false);
+  const presets: Preset[] = ['today', 'yesterday', '7d', '28d', '90d'];
+  const active = presets.find((p) => {
+    const x = presetPeriod(p);
+    return x.from === value.from && x.to === value.to;
+  });
+  const today = todayTz();
+  const btn = (on: boolean) =>
+    `px-2 py-1 border font-mono text-[11px] ${on ? 'border-burgundy text-burgundy' : 'border-ink/20 text-ink/70 hover:border-ink/50'}`;
   return (
-    <div className="flex gap-1">
-      {(['today', '7d', '28d'] as Range[]).map((r) => (
-        <button
-          key={r}
-          onClick={() => onChange(r)}
-          className={`px-2 py-1 border font-mono text-[11px] ${
-            value === r ? 'border-burgundy text-burgundy' : 'border-ink/20 text-ink/70 hover:border-ink/50'
-          }`}
-        >
-          {RANGE_LABEL[r]}
+    <div className="flex flex-wrap items-center gap-1">
+      {presets.map((p) => (
+        <button key={p} onClick={() => (setCustom(false), onChange(presetPeriod(p)))} className={btn(!custom && active === p)}>
+          {PRESET_LABEL[p]}
         </button>
       ))}
+      <button onClick={() => setCustom((c) => !c)} className={btn(custom || !active)}>
+        Свои даты
+      </button>
+      {(custom || !active) && (
+        <span className="flex items-center gap-1 font-mono text-[11px]">
+          <input
+            type="date"
+            value={value.from}
+            max={value.to}
+            onChange={(e) => e.target.value && onChange({ from: e.target.value, to: value.to })}
+            className="border border-ink/20 bg-transparent px-1.5 py-0.5"
+          />
+          —
+          <input
+            type="date"
+            value={value.to}
+            min={value.from}
+            max={today}
+            onChange={(e) => e.target.value && onChange({ from: value.from, to: e.target.value })}
+            className="border border-ink/20 bg-transparent px-1.5 py-0.5"
+          />
+        </span>
+      )}
     </div>
   );
 }
+
+/** Изменение к предыдущему периоду: зелёный рост, бордовый спад */
+export function Delta({ value }: { value: number | null }) {
+  if (value == null || !Number.isFinite(value)) return <span className="text-mute">—</span>;
+  const pct = `${value > 0 ? '+' : ''}${(value * 100).toFixed(1)} %`;
+  return <span className={value > 0 ? 'text-[#1E7B45]' : value < 0 ? 'text-burgundy' : 'text-mute'}>{pct}</span>;
+}
+
+/** Показатель с предыдущим периодом */
+export function StatCmp({ label, cur, prev, format = fmt, hint }: { label: string; cur: number | null | undefined; prev: number | null | undefined; format?: (n: number) => string; hint?: string }) {
+  const d = cur == null || prev == null || !prev ? null : cur / prev - 1;
+  return (
+    <div className="border border-ink/10 px-3 py-3 min-w-0">
+      <p className="font-mono text-[11px] text-mute truncate" title={label}>
+        {label}
+      </p>
+      <p className="font-mono text-[22px] text-ink mt-1 tabular-nums">{cur == null ? '—' : format(cur)}</p>
+      <p className="font-mono text-[10px] text-mute mt-1 tabular-nums">
+        было {prev == null ? '—' : format(prev)} · <Delta value={d} />
+      </p>
+      {hint && <p className="font-mono text-[10px] text-mute mt-0.5">{hint}</p>}
+    </div>
+  );
+}
+
+export const fmtPct = (n: number) => `${(n * 100).toFixed(1)} %`;
+export const fmtSec = (n: number) => fmtDuration(n * 1000);
+export const ruDate = (s: string) => `${s.slice(8, 10)}.${s.slice(5, 7)}.${s.slice(0, 4)}`;
 
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | 'error'; children: ReactNode }) {
   const cls =

@@ -92,7 +92,7 @@ export function HeatmapTab({ status, onConnect }: { status: Status | null; onCon
           <Notice tone="warn">
             Счётчик Метрики не указан. Тепловые карты появятся после установки счётчика на сайт и накопления посещений.{' '}
             <button onClick={onConnect} className="underline underline-offset-2">
-              Открыть «Подключения»
+              Открыть «Настройки интеграций»
             </button>
           </Notice>
         ) : (

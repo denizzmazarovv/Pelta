@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useProfile } from '../../context/ProfileContext';
-import { call, type Status } from './api';
+import { call, presetPeriod, type Period, type Status } from './api';
 import { Loading, Notice } from './ui';
 import { LiveTab } from './LiveTab';
 import { HeatmapTab } from './HeatmapTab';
 import { GaTab } from './GaTab';
 import { YmTab } from './YmTab';
-import { CompareTab } from './CompareTab';
+import { OverviewTab } from './OverviewTab';
+import { SheetsTab } from './SheetsTab';
 import { ConnectionsTab } from './ConnectionsTab';
 
 /**
@@ -15,15 +16,17 @@ import { ConnectionsTab } from './ConnectionsTab';
  * Страница не индексируется (noindex, robots.txt), в меню сайта ссылки на неё нет.
  */
 
-type Tab = 'live' | 'heatmap' | 'ga' | 'ym' | 'compare' | 'connections';
+type Tab = 'overview' | 'live' | 'heatmap' | 'ym' | 'ga' | 'sheets' | 'connections';
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'live', label: 'Онлайн' },
-  { id: 'heatmap', label: 'Тепловая карта' },
-  { id: 'ga', label: 'Google Analytics' },
+  { id: 'overview', label: 'Обзор' },
+  { id: 'live', label: 'Пользователи онлайн' },
+  { id: 'heatmap', label: 'Тепловые карты' },
   { id: 'ym', label: 'Яндекс Метрика' },
-  { id: 'compare', label: 'Сравнение' },
-  { id: 'connections', label: 'Подключения' },
+  { id: 'ga', label: 'Google Analytics' },
+  { id: 'sheets', label: 'Google Sheets' },
+  { id: 'connections', label: 'Настройки интеграций' },
 ];
+const CONNECTED: Record<string, string> = { google: 'Google Analytics 4', yandex: 'Яндекс Метрика', sheets: 'Google Таблицы' };
 
 export default function AdminPage() {
   const { session, ready, openRegister } = useProfile();
@@ -31,14 +34,21 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>(() => {
     const q = new URLSearchParams(window.location.search);
     const t = q.get('tab') as Tab | null;
+    if (q.get('connected') === 'sheets') return 'sheets';
     if (q.get('connected') || q.get('oauth_error')) return 'connections';
-    return t && TABS.some((x) => x.id === t) ? t : 'live';
+    return t && TABS.some((x) => x.id === t) ? t : 'overview';
   });
   const [status, setStatus] = useState<Status | null>(null);
   const [statusError, setStatusError] = useState('');
+  // Один период на вкладки «Обзор», «Метрика», «GA4»
+  const [period, setPeriod] = useState<Period>(() => presetPeriod('28d'));
   const [flash, setFlash] = useState<{ tone: 'info' | 'error'; text: string } | null>(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get('connected')) return { tone: 'info', text: `Подключено: ${q.get('connected') === 'google' ? 'Google Analytics 4' : 'Яндекс Метрика'}` };
+    if (q.get('connected'))
+      return {
+        tone: 'info',
+        text: `Подключено: ${CONNECTED[q.get('connected') ?? ''] ?? q.get('connected')}${q.get('created') ? '. Таблица «Website Analytics Dashboard» создана, данные загружаются (до минуты)' : ''}`,
+      };
     if (q.get('oauth_error')) return { tone: 'error', text: `Подключение не удалось: ${q.get('oauth_error')}` };
     return null;
   });
@@ -108,6 +118,7 @@ export default function AdminPage() {
 
   return (
     <Shell>
+      <p className="nav-caps text-[12px] text-mute mb-2">Аналитика</p>
       <nav className="flex gap-1 overflow-x-auto hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 mb-4">
         {TABS.map((t) => (
           <button
@@ -138,9 +149,10 @@ export default function AdminPage() {
       )}
       {tab === 'live' && <LiveTab />}
       {tab === 'heatmap' && <HeatmapTab status={status} onConnect={goConnections} />}
-      {tab === 'ga' && <GaTab status={status} onConnect={goConnections} />}
-      {tab === 'ym' && <YmTab status={status} onConnect={goConnections} />}
-      {tab === 'compare' && <CompareTab status={status} />}
+      {tab === 'overview' && <OverviewTab status={status} period={period} setPeriod={setPeriod} />}
+      {tab === 'ga' && <GaTab status={status} onConnect={goConnections} period={period} setPeriod={setPeriod} />}
+      {tab === 'ym' && <YmTab status={status} onConnect={goConnections} period={period} setPeriod={setPeriod} />}
+      {tab === 'sheets' && <SheetsTab status={status} reload={loadStatus} />}
       {tab === 'connections' && <ConnectionsTab status={status} error={statusError} reload={loadStatus} />}
     </Shell>
   );

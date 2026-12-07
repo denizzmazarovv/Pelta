@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase';
 
 /** Ответы серверной функции pn-analytics (supabase/functions/pn-analytics) */
-export type Provider = 'google' | 'yandex';
+export type Provider = 'google' | 'yandex' | 'sheets';
 
 export type Conn = {
   connected: boolean;
@@ -13,29 +13,71 @@ export type Conn = {
   check_message: string | null;
 };
 
+export type SheetSettings = {
+  sheet_id: string | null;
+  sheet_url: string | null;
+  sheet_title: string | null;
+  folder_name: string | null;
+  sync_minutes: number;
+  report_days: number;
+  live_to_sheet: boolean;
+  tg_daily: boolean;
+  last_live_at: string | null;
+  last_reports_at: string | null;
+  last_full_at: string | null;
+  last_ok_at: string | null;
+  last_error: string | null;
+  fail_count: number;
+  last_tg_date: string | null;
+};
+
 export type Status = {
   configured: Record<Provider, boolean>;
   google: Conn;
   yandex: Conn;
+  sheets: Conn;
+  settings: SheetSettings | null;
+  telegram: { configured: boolean };
   redirect: Record<Provider, string>;
 };
 
-export type Row = { name: string; value: number; extra?: number };
+export type Row = { name: string; value: number };
 
-export type Range = 'today' | '7d' | '28d';
+/** Период отчёта: даты по Ташкенту, YYYY-MM-DD (сервер сам считает предыдущий период такой же длины) */
+export type Period = { from: string; to: string };
+export type PeriodInfo = { from: string; to: string; prevFrom: string; prevTo: string; days: number };
+
+export type GaTotals = {
+  activeUsers: number;
+  totalUsers: number;
+  newUsers: number;
+  returningUsers: number;
+  sessions: number;
+  screenPageViews: number;
+  engagementRate: number;
+  avgEngagementTime: number;
+  keyEvents: number;
+  sessionKeyEventRate: number;
+  eventCount: number;
+};
 
 export type GaReport = {
   fetched_at: string;
   cached: boolean;
-  totals: { activeUsers: number; newUsers: number; sessions: number; screenPageViews: number; keyEvents: number; eventCount: number };
+  period: PeriodInfo;
+  totals: { cur: GaTotals; prev: GaTotals };
+  channels: (Row & { users: number; keyEvents: number })[];
   sources: Row[];
-  channels: Row[];
-  countries: Row[];
-  cities: Row[];
-  devices: Row[];
-  pages: Row[];
+  countries: (Row & { sessions: number })[];
+  cities: (Row & { sessions: number })[];
+  devices: (Row & { sessions: number })[];
+  pages: (Row & { title: string; users: number; engagement: number; keyEvents: number })[];
+  landing: (Row & { keyEvents: number })[];
   events: Row[];
   keyEvents: Row[];
+  daily: { date: string; users: number; newUsers: number; returning: number; sessions: number; views: number; engagementRate: number; avgEngagement: number; keyEvents: number; convRate: number }[];
+  hours: Row[];
+  quota_left: number | null;
 };
 
 export type GaRealtime = {
@@ -49,14 +91,42 @@ export type GaRealtime = {
   countries: Row[];
 };
 
+export type YmTotals = {
+  visits: number;
+  users: number;
+  pageviews: number;
+  newUsers: number;
+  returningUsers: number;
+  bounceRate: number;
+  avgDuration: number;
+  goalReaches: number;
+  conversionRate: number;
+};
+
+type YmRow = Row & { id: string; users: number; goals: number };
 export type YmReport = {
   fetched_at: string;
   cached: boolean;
-  totals: { visits: number; users: number; pageviews: number; newUsers: number; bounceRate: number; avgDuration: number };
-  sources: Row[];
-  countries: Row[];
-  devices: Row[];
-  pages: Row[];
+  period: PeriodInfo;
+  totals: { cur: YmTotals; prev: YmTotals };
+  daily: (YmTotals & { date: string })[];
+  sources: YmRow[];
+  pages: YmRow[];
+  devices: YmRow[];
+  countries: YmRow[];
+  cities: YmRow[];
+  hours: Row[];
+  goals: { name: string; value: number; conversion: number }[];
+};
+
+export type SyncLog = {
+  id: number;
+  started_at: string;
+  finished_at: string | null;
+  kind: string;
+  trigger: string;
+  ok: boolean | null;
+  message: string | null;
 };
 
 export type LiveVisit = {
@@ -126,14 +196,28 @@ export async function call<T>(action: string, body: Record<string, unknown> = {}
   return data as T;
 }
 
-/** Даты периода по Ташкенту: [с, по] в формате YYYY-MM-DD */
-export function rangeDates(range: Range): [string, string] {
-  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tashkent' }));
-  const days = range === 'today' ? 0 : range === '7d' ? 6 : 27;
-  const from = new Date(today);
-  from.setDate(from.getDate() - days);
-  const f = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  return [f(from), f(today)];
+/** Сегодня по Ташкенту, YYYY-MM-DD */
+export function todayTz() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date());
+}
+export function addDays(s: string, n: number) {
+  const d = new Date(`${s}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
 }
 
-export const RANGE_LABEL: Record<Range, string> = { today: 'Сегодня', '7d': '7 дней', '28d': '28 дней' };
+export type Preset = 'today' | 'yesterday' | '7d' | '28d' | '90d';
+export const PRESET_LABEL: Record<Preset, string> = { today: 'Сегодня', yesterday: 'Вчера', '7d': '7 дней', '28d': '28 дней', '90d': '90 дней' };
+export function presetPeriod(p: Preset): Period {
+  const t = todayTz();
+  if (p === 'today') return { from: t, to: t };
+  if (p === 'yesterday') return { from: addDays(t, -1), to: addDays(t, -1) };
+  const n = p === '7d' ? 7 : p === '28d' ? 28 : 90;
+  return { from: addDays(t, -(n - 1)), to: t };
+}
+
+/** Изменение к предыдущему периоду: null, если сравнивать не с чем */
+export function delta(cur: number | null | undefined, prev: number | null | undefined) {
+  if (cur == null || prev == null || !prev) return null;
+  return cur / prev - 1;
+}
