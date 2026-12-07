@@ -19,12 +19,15 @@ window.scrollTo(0, 0);
 // вместо магазина показываем только ссылку на настоящий сайт.
 // Исключение — Telegram Web (web.telegram.org): там мини-приложение открывается во фрейме.
 const TELEGRAM_WEB = /^https:\/\/web\.telegram\.org$/;
+// Яндекс Метрика показывает карту кликов, скроллинга, ссылок и Вебвизор, открывая сайт во фрейме
+const METRIKA = /^https:\/\/(metrika|metr|analytics)\.yandex\.(ru|com|by|kz|uz|com\.tr)$|^https:\/\/[a-z0-9-]+\.webvisor\.(com|org)$/;
+const ALLOWED_PARENT = (o: string) => TELEGRAM_WEB.test(o) || METRIKA.test(o);
 const framed = (() => {
   try {
     if (window.self === window.top) return false;
     const ancestors = (window.location as Location & { ancestorOrigins?: DOMStringList }).ancestorOrigins;
-    if (ancestors && ancestors.length) return !Array.from(ancestors).every((o) => TELEGRAM_WEB.test(o));
-    return !/^https:\/\/web\.telegram\.org\//.test(document.referrer);
+    if (ancestors && ancestors.length) return !Array.from(ancestors).every(ALLOWED_PARENT);
+    return !/^https:\/\/(web\.telegram\.org|(metrika|metr|analytics)\.yandex\.[a-z.]+|[a-z0-9-]+\.webvisor\.(com|org))\//.test(document.referrer);
   } catch {
     return true;
   }

@@ -17,7 +17,7 @@ const E = CONTACTS.email;
 
 const en: Policy = {
   title: 'Privacy Policy',
-  updated: 'Last updated: 10 November 2026',
+  updated: 'Last updated: 7 December 2026',
   toc: 'Contents',
   intro:
     'This policy explains what personal data Pelta Nera collects through peltanera.com, why, where it is stored and what rights you have. We collect only what we need to fulfil your orders, answer your messages and run your account. We do not sell personal data and do not use advertising trackers.',
@@ -62,7 +62,8 @@ const en: Policy = {
         [
           'when you open the site, our hosting provider automatically receives your IP address and browser details in server logs;',
           'when you send a message or subscribe, our database keeps a one-way hash of your IP address (made with a secret key; the address itself is not stored) for 24 hours, to limit spam;',
-          'we do not use analytics, advertising or social-media tracking tools.',
+          'only if you choose “Allow all”: Google Analytics 4 and Yandex Metrica collect the pages you view, clicks, scrolling and session recordings (Yandex Webvisor; text typed into form fields is not recorded), device, browser and approximate location by IP address; our own visitor monitoring stores a random browser ID, the pages opened during the visit, device type, browser and the referring website (domain only) for 30 days — so we can see how the site is used;',
+          'we do not use advertising or social-media tracking tools.',
         ],
       ],
     },
@@ -78,7 +79,7 @@ const en: Policy = {
           'pelta_consent — your cookie choice;',
           'pelta_sent_* — timestamps of sent forms, to limit spam.',
         ],
-        'Optional cookies (analytics, marketing) are used only if you choose “Allow all”. At the moment the site uses none; if we add them, they will start working only after your consent and this policy will be updated.',
+        'Optional analytics cookies are used only if you choose “Allow all”: _ym_* (Yandex Metrica), _ga and _ga_* (Google Analytics 4), pn_vid (a random ID for our own visitor monitoring). If you choose “Necessary only”, none of them are set and no analytics data is sent.',
         'You can change your choice at any time via “Cookie settings” at the bottom of the site.',
         'If bot protection (Cloudflare Turnstile) is enabled on the sign-in forms, Cloudflare may process technical data to tell people from bots. This is necessary for security.',
       ],
@@ -95,7 +96,8 @@ const en: Policy = {
           'Telegram — delivering new orders (name, phone, address, items) and messages to our private team channel;',
           'GitHub Inc. (GitHub Pages) — website hosting;',
           'Google LLC (Gmail) — our replies to your emails;',
-          'Cloudflare Inc. — bot protection, if enabled.',
+          'Cloudflare Inc. — bot protection, if enabled;',
+          'Google LLC (Google Analytics 4) and YANDEX LLC (Yandex Metrica) — website statistics, only with your consent.',
         ],
         'We may also disclose data to courier services to deliver your order, and to state authorities when required by law.',
       ],
@@ -104,7 +106,7 @@ const en: Policy = {
       id: 'transfer',
       title: '5. Storage location and cross-border transfer',
       body: [
-        'Our database (Supabase) is hosted in Singapore; Google, GitHub and Cloudflare servers are mainly in the United States. Singapore and the United States are on the list of countries that Uzbekistan recognises as providing equivalent protection of personal data (approved by the Cabinet of Ministers in 2026), so this transfer is allowed.',
+        'Our database (Supabase) is hosted in Singapore; Google, GitHub and Cloudflare servers are mainly in the United States. Singapore and the United States are on the list of countries that Uzbekistan recognises as providing equivalent protection of personal data (approved by the Cabinet of Ministers in 2026), so this transfer is allowed. Yandex Metrica data is processed on Yandex servers (mainly in Russia) and Google Analytics data on Google servers — only if you choose “Allow all”.',
         'Telegram processes data in its own data centres abroad; this transfer is based on your consent, which you give when you sign up, place an order or send a form.',
         'We do not process biometric or genetic data, which must be stored in Uzbekistan.',
       ],
@@ -179,7 +181,7 @@ const en: Policy = {
 
 const ru: Policy = {
   title: 'Политика конфиденциальности',
-  updated: 'Последнее обновление: 10 ноября 2026',
+  updated: 'Последнее обновление: 7 декабря 2026',
   toc: 'Содержание',
   intro:
     'Эта политика объясняет, какие персональные данные Pelta Nera получает через сайт peltanera.com, зачем, где они хранятся и какие у вас права. Мы собираем только то, что нужно для выполнения заказа, ответа на сообщение и работы аккаунта. Мы не продаём персональные данные и не используем рекламные трекеры.',
@@ -224,7 +226,8 @@ const ru: Policy = {
         [
           'при открытии сайта хостинг автоматически получает IP-адрес и сведения о браузере в серверных журналах;',
           'когда вы отправляете сообщение или подписываетесь на рассылку, база хранит необратимый хеш IP-адреса (с секретным ключом; сам адрес не сохраняется) 24 часа — для защиты от спама;',
-          'мы не используем аналитику, рекламные и социальные трекеры.',
+          'только если вы выбрали «Разрешить все»: Google Analytics 4 и Яндекс Метрика собирают просмотренные страницы, клики, прокрутку и записи сессий (Вебвизор Яндекса; текст, вводимый в поля форм, не записывается), устройство, браузер и примерное местоположение по IP-адресу; наш собственный мониторинг посетителей хранит 30 дней случайный ID браузера, открытые за визит страницы, тип устройства, браузер и сайт, с которого вы пришли (только домен), — чтобы понимать, как пользуются сайтом;',
+          'мы не используем рекламные и социальные трекеры.',
         ],
       ],
     },
@@ -240,7 +243,7 @@ const ru: Policy = {
           'pelta_consent — ваш выбор по cookies;',
           'pelta_sent_* — время отправки форм, для защиты от спама.',
         ],
-        'Необязательные cookies (аналитика, маркетинг) используются, только если вы выбрали «Разрешить все». Сейчас сайт таких не использует; если они появятся, то начнут работать только после вашего согласия, а эта политика будет обновлена.',
+        'Необязательные cookies аналитики используются, только если вы выбрали «Разрешить все»: _ym_* (Яндекс Метрика), _ga и _ga_* (Google Analytics 4), pn_vid (случайный ID для нашего мониторинга посетителей). Если выбрать «Только необходимые», ничего из этого не сохраняется и данные аналитики не отправляются.',
         'Изменить выбор можно в любой момент по ссылке «Настройки cookies» внизу сайта.',
         'Если на формах входа включена защита от ботов (Cloudflare Turnstile), Cloudflare может обрабатывать технические данные, чтобы отличить человека от бота. Это необходимо для безопасности.',
       ],
@@ -257,7 +260,8 @@ const ru: Policy = {
           'Telegram — доставка новых заказов (имя, телефон, адрес, товары) и сообщений в закрытый канал нашей команды;',
           'GitHub Inc. (GitHub Pages) — хостинг сайта;',
           'Google LLC (Gmail) — наши ответы на ваши письма;',
-          'Cloudflare Inc. — защита от ботов, если она включена.',
+          'Cloudflare Inc. — защита от ботов, если она включена;',
+          'Google LLC (Google Analytics 4) и ООО «ЯНДЕКС» (Яндекс Метрика) — статистика сайта, только с вашего согласия.',
         ],
         'Также данные могут передаваться курьерской службе для доставки заказа и государственным органам в случаях, предусмотренных законом.',
       ],
@@ -266,7 +270,7 @@ const ru: Policy = {
       id: 'transfer',
       title: '5. Место хранения и трансграничная передача',
       body: [
-        'Наша база данных (Supabase) размещена в Сингапуре, серверы Google, GitHub и Cloudflare — в основном в США. Сингапур и США входят в утверждённый Кабинетом Министров в 2026 году перечень стран, обеспечивающих равнозначную защиту персональных данных, поэтому такая передача допускается.',
+        'Наша база данных (Supabase) размещена в Сингапуре, серверы Google, GitHub и Cloudflare — в основном в США. Сингапур и США входят в утверждённый Кабинетом Министров в 2026 году перечень стран, обеспечивающих равнозначную защиту персональных данных, поэтому такая передача допускается. Данные Яндекс Метрики обрабатываются на серверах Яндекса (в основном в России), Google Analytics — на серверах Google; это происходит, только если вы выбрали «Разрешить все».',
         'Telegram обрабатывает данные в собственных дата-центрах за рубежом; эта передача происходит на основании вашего согласия, которое вы даёте при регистрации, оформлении заказа или отправке формы.',
         'Биометрические и генетические данные, которые должны храниться в Узбекистане, мы не обрабатываем.',
       ],
@@ -341,7 +345,7 @@ const ru: Policy = {
 
 const uz: Policy = {
   title: 'Maxfiylik siyosati',
-  updated: 'Oxirgi yangilanish: 2026-yil 10-noyabr',
+  updated: 'Oxirgi yangilanish: 2026-yil 7-dekabr',
   toc: 'Mundarija',
   intro:
     'Ushbu siyosat Pelta Nera peltanera.com sayti orqali qanday shaxsiy ma’lumotlarni, nima maqsadda olishini, ular qayerda saqlanishini va sizning huquqlaringizni tushuntiradi. Biz faqat buyurtmani bajarish, xabaringizga javob berish va hisobingiz ishlashi uchun zarur bo‘lgan ma’lumotlarni yig‘amiz. Biz shaxsiy ma’lumotlarni sotmaymiz va reklama trekerlaridan foydalanmaymiz.',
@@ -386,7 +390,8 @@ const uz: Policy = {
         [
           'saytni ochganingizda xosting server jurnallarida IP-manzil va brauzer haqidagi ma’lumotlarni avtomatik oladi;',
           'xabar yuborganingizda yoki obuna bo‘lganingizda baza IP-manzilning qaytarib bo‘lmaydigan xeshini (maxfiy kalit bilan; manzilning o‘zi saqlanmaydi) 24 soat saqlaydi — spamdan himoya uchun;',
-          'biz analitika, reklama va ijtimoiy tarmoq trekerlaridan foydalanmaymiz.',
+          'faqat «Barchasiga ruxsat berish»ni tanlasangiz: Google Analytics 4 va Yandex Metrika ko‘rilgan sahifalar, bosishlar, aylantirish va seans yozuvlarini (Yandex Vebvizor; shakl maydonlariga kiritilgan matn yozilmaydi), qurilma, brauzer va IP-manzil bo‘yicha taxminiy joylashuvni yig‘adi; o‘zimizning tashrifchilar monitoringimiz 30 kun davomida tasodifiy brauzer ID, tashrif davomida ochilgan sahifalar, qurilma turi, brauzer va kelgan saytni (faqat domen) saqlaydi — saytdan qanday foydalanilishini tushunish uchun;',
+          'biz reklama va ijtimoiy tarmoq trekerlaridan foydalanmaymiz.',
         ],
       ],
     },
@@ -402,7 +407,7 @@ const uz: Policy = {
           'pelta_consent — cookies bo‘yicha tanlovingiz;',
           'pelta_sent_* — spamdan himoya uchun shakllar yuborilgan vaqt.',
         ],
-        'Ixtiyoriy cookies (analitika, marketing) faqat «Barchasiga ruxsat berish»ni tanlasangiz ishlatiladi. Hozircha sayt bunday cookies’dan foydalanmaydi; agar ular paydo bo‘lsa, faqat roziligingizdan keyin ishlay boshlaydi va ushbu siyosat yangilanadi.',
+        'Ixtiyoriy analitika cookies faqat «Barchasiga ruxsat berish»ni tanlasangiz ishlatiladi: _ym_* (Yandex Metrika), _ga va _ga_* (Google Analytics 4), pn_vid (o‘zimizning tashrifchilar monitoringi uchun tasodifiy ID). «Faqat zarurlari»ni tanlasangiz, ularning hech biri saqlanmaydi va analitika ma’lumotlari yuborilmaydi.',
         'Tanlovingizni istalgan vaqtda sayt pastidagi «Cookies sozlamalari» havolasi orqali o‘zgartirishingiz mumkin.',
         'Agar kirish shakllarida botlardan himoya (Cloudflare Turnstile) yoqilgan bo‘lsa, Cloudflare odamni botdan ajratish uchun texnik ma’lumotlarni qayta ishlashi mumkin. Bu xavfsizlik uchun zarur.',
       ],
@@ -419,7 +424,8 @@ const uz: Policy = {
           'Telegram — yangi buyurtmalar (ism, telefon, manzil, buyumlar) va xabarlarni jamoamizning yopiq kanaliga yetkazish;',
           'GitHub Inc. (GitHub Pages) — sayt xostingi;',
           'Google LLC (Gmail) — xatlaringizga javoblarimiz;',
-          'Cloudflare Inc. — botlardan himoya, agar yoqilgan bo‘lsa.',
+          'Cloudflare Inc. — botlardan himoya, agar yoqilgan bo‘lsa;',
+          'Google LLC (Google Analytics 4) va «YANDEKS» MChJ (Yandex Metrika) — sayt statistikasi, faqat roziligingiz bilan.',
         ],
         'Shuningdek, ma’lumotlar buyurtmani yetkazish uchun kuryer xizmatiga va qonunda nazarda tutilgan hollarda davlat organlariga berilishi mumkin.',
       ],
@@ -428,7 +434,7 @@ const uz: Policy = {
       id: 'transfer',
       title: '5. Saqlash joyi va transchegaraviy uzatish',
       body: [
-        'Ma’lumotlar bazamiz (Supabase) Singapurda, Google, GitHub va Cloudflare serverlari asosan AQShda joylashgan. Singapur va AQSh 2026-yilda Vazirlar Mahkamasi tasdiqlagan shaxsiy ma’lumotlarning teng darajada himoyasini ta’minlovchi mamlakatlar ro‘yxatiga kiradi, shuning uchun bunday uzatishga ruxsat beriladi.',
+        'Ma’lumotlar bazamiz (Supabase) Singapurda, Google, GitHub va Cloudflare serverlari asosan AQShda joylashgan. Singapur va AQSh 2026-yilda Vazirlar Mahkamasi tasdiqlagan shaxsiy ma’lumotlarning teng darajada himoyasini ta’minlovchi mamlakatlar ro‘yxatiga kiradi, shuning uchun bunday uzatishga ruxsat beriladi. Yandex Metrika ma’lumotlari Yandex serverlarida (asosan Rossiyada), Google Analytics ma’lumotlari Google serverlarida qayta ishlanadi — faqat «Barchasiga ruxsat berish»ni tanlasangiz.',
         'Telegram ma’lumotlarni xorijdagi o‘z data-markazlarida qayta ishlaydi; bu uzatish ro‘yxatdan o‘tish, buyurtma berish yoki shakl yuborishda bergan roziligingiz asosida amalga oshiriladi.',
         'O‘zbekistonda saqlanishi shart bo‘lgan biometrik va genetik ma’lumotlarni biz qayta ishlamaymiz.',
       ],

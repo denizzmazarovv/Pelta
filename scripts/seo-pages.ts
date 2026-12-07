@@ -241,6 +241,9 @@ function merchantFeed(lang: Lang): string {
 const ROBOTS = `User-agent: *
 Allow: /
 Disallow: /login
+Disallow: /admin
+Disallow: /ru/admin
+Disallow: /uz/admin
 
 Sitemap: ${SITE}/sitemap.xml
 `;

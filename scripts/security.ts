@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { GA4_ID } from '../src/lib/analytics';
+import { METRIKA_ID } from '../src/lib/metrika';
 
 /**
  * Заголовки безопасности для сборки (GitHub Pages не даёт задать HTTP-заголовки,
@@ -19,6 +20,9 @@ import { GA4_ID } from '../src/lib/analytics';
 const supabaseHost = 'misuvgnzuustjptkvsvx.supabase.co';
 // Google Analytics 4 — только если в src/lib/analytics.ts указан GA4_ID
 const ga = GA4_ID ? ' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com' : '';
+// Яндекс Метрика (счётчик, Вебвизор, карты) — только если в src/lib/metrika.ts указан METRIKA_ID
+const ym = METRIKA_ID ? ' https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.uz https://mc.webvisor.com https://mc.webvisor.org' : '';
+const ymWs = METRIKA_ID ? ' wss://mc.yandex.ru wss://mc.yandex.com wss://mc.yandex.uz wss://mc.webvisor.com wss://mc.webvisor.org' : '';
 
 // Скрипт мини-приложения Telegram встраивается прямо в страницу (без отдельного запроса,
 // который задерживал показ сайта). Разрешён по отпечатку sha256 — любой другой встроенный код браузер не выполнит.
@@ -28,12 +32,13 @@ const TG_HASH = createHash('sha256').update(TG_SCRIPT).digest('base64');
 const CSP = [
   "default-src 'self'",
   // telegram.org — скрипт мини-приложения (подключается только внутри Telegram, см. public/tg.js)
-  `script-src 'self' 'sha256-${TG_HASH}' https://challenges.cloudflare.com https://telegram.org${GA4_ID ? ' https://www.googletagmanager.com' : ''}`,
+  `script-src 'self' 'sha256-${TG_HASH}' https://challenges.cloudflare.com https://telegram.org${GA4_ID ? ' https://www.googletagmanager.com' : ''}${METRIKA_ID ? ' https://mc.yandex.ru https://yastatic.net' : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://${supabaseHost}${ga}`,
+  `img-src 'self' data: blob: https://${supabaseHost}${ga}${ym}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://script.google.com https://script.googleusercontent.com${ga}`,
-  'frame-src https://challenges.cloudflare.com',
+  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://script.google.com https://script.googleusercontent.com${ga}${ym}${ymWs}`,
+  `frame-src https://challenges.cloudflare.com${METRIKA_ID ? ' blob: https://mc.yandex.ru' : ''}`,
+  ...(METRIKA_ID ? ['child-src blob: https://mc.yandex.ru'] : []),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

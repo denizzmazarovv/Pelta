@@ -419,6 +419,10 @@ export function seoFor(route: Route, lang: Lang, product?: Product): Seo {
       title = `${tr(lang, 'footer.terms')} — ${BRAND}`;
       description = TERMS_DESC[lang];
       break;
+    case 'admin':
+      title = `Админка — ${BRAND}`;
+      index = false;
+      break;
   }
 
   const alternates: Seo['alternates'] = index

@@ -14,7 +14,9 @@ export type Route =
   | { name: 'about' }
   | { name: 'contact' }
   | { name: 'privacy' }
-  | { name: 'terms' };
+  | { name: 'terms' }
+  /** Админка владельца: не индексируется, ссылки в меню нет */
+  | { name: 'admin' };
 
 export const LANG_CODES: Lang[] = ['en', 'ru', 'uz'];
 export const DEFAULT_LANG: Lang = 'en';
@@ -52,6 +54,7 @@ export function parsePath(pathname: string): ParsedPath {
   if (parts[0] === 'contact') return { ...base, route: { name: 'contact' } };
   if (parts[0] === 'privacy') return { ...base, route: { name: 'privacy' } };
   if (parts[0] === 'terms') return { ...base, route: { name: 'terms' } };
+  if (parts[0] === 'admin') return { ...base, route: { name: 'admin' } };
   return { ...base, route: { name: 'catalog', category: 'all' } };
 }
 

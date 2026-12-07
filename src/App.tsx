@@ -22,6 +22,8 @@ import { Analytics } from './components/Analytics';
 import { TelegramBridge } from './components/TelegramBridge';
 
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+// Админка грузится отдельно — обычные посетители её код не скачивают
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 
 function AppContent() {
   const route = useRoute();
@@ -39,6 +41,11 @@ function AppContent() {
         {route.name === 'product' && <ProductPage id={route.id} />}
         {route.name === 'about' && <AboutPage />}
         {route.name === 'contact' && <ContactPage />}
+        {route.name === 'admin' && (
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <AdminPage />
+          </Suspense>
+        )}
         {(route.name === 'privacy' || route.name === 'terms') && (
           <Suspense fallback={<div className="min-h-screen" />}>
             <PrivacyPage kind={route.name} />

@@ -1,14 +1,18 @@
 /**
- * Google Analytics 4 — подготовлено, по умолчанию выключено.
+ * Google Analytics 4.
  *
- * Как включить: analytics.google.com → Администратор → Потоки данных → Веб → peltanera.com →
- * скопируйте «Идентификатор потока» вида G-XXXXXXXXXX и вставьте ниже, затем push.bat.
- * Счётчик загружается только у посетителей, которые нажали «Разрешить все» в окне cookies.
- * Адреса Google автоматически добавляются в правила безопасности (scripts/security.ts).
+ * ID потока (G-XXXXXXXXXX) — ниже. Счётчик загружается только у посетителей, которые нажали
+ * «Разрешить все» в окне cookies. Адреса Google автоматически добавляются в правила безопасности
+ * (scripts/security.ts). Просмотры страниц отправляем сами при каждом переходе по сайту;
+ * поэтому в GA4 → Потоки данных → Расширенная статистика выключен пункт «Изменения страницы
+ * на основе событий в истории браузера» (иначе просмотры считались бы дважды). Админка не считается.
  */
 export const GA4_ID = '';
 
 type Gtag = (...args: unknown[]) => void;
+
+const isAdminPath = (p: string) => /^\/((ru|uz)\/)?admin(\/|$)/.test(p);
+let lastPath = '';
 
 export function loadGa4(id = GA4_ID) {
   if (!/^G-[A-Z0-9]+$/.test(id)) return;
@@ -20,9 +24,26 @@ export function loadGa4(id = GA4_ID) {
     w.dataLayer!.push(arguments);
   };
   w.gtag('js', new Date());
-  w.gtag('config', id);
+  w.gtag('config', id, { send_page_view: false });
   const s = document.createElement('script');
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
   document.head.appendChild(s);
+}
+
+/** Просмотр страницы в GA4 (вызывается при каждом переходе по сайту) */
+export function gaPageView(path: string, id = GA4_ID) {
+  const w = window as unknown as { gtag?: Gtag };
+  if (!w.gtag || !/^G-[A-Z0-9]+$/.test(id) || isAdminPath(path) || path === lastPath) return;
+  lastPath = path;
+  // Заголовок страницы обновляется чуть позже перехода
+  setTimeout(
+    () =>
+      w.gtag!('event', 'page_view', {
+        page_location: location.origin + path + location.search,
+        page_path: path,
+        page_title: document.title,
+      }),
+    150
+  );
 }
