@@ -276,6 +276,7 @@ function handleContact_(m) {
 ━━━━━━━━━━━━━━━━━━
 
 👤 <b>Имя:</b> ${html_(clean_(m.name, 60))}
+${m.user_id ? "✅ Клиент вошёл — номер подтверждён" : "⚠️ Гость — номер не подтверждён"}
 📞 <b>Телефон:</b> ${html_(clean_(m.phone, 20) || "—")}
 📧 <b>Email:</b> ${html_(clean_(m.email, 120) || "—")}
 

@@ -1,34 +1,51 @@
 import { href } from '../lib/router';
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { useLang } from '../context/LangContext';
 import { useProfile } from '../context/ProfileContext';
 import { CONTACTS, SOCIALS } from '../lib/config';
-import { MAX_MESSAGE, MAX_NAME, sanitizeEmail, sanitizePhone } from '../lib/sanitize';
+import { MAX_MESSAGE, MAX_NAME, sanitizeEmail } from '../lib/sanitize';
+import { DEFAULT_COUNTRY, isComplete, parsePhone, toE164, type Country } from '../lib/phone';
+import { PhoneInput } from '../components/PhoneInput';
 import { isRateLimited, RateLimitError, saveMessage } from '../lib/forms';
 import { Check } from '../components/Footer';
 
+/** +998901234567 → +998 90 123 45 67 */
+function formatPhone(e164: string): string {
+  const p = parsePhone(e164);
+  return `+${p.country.dial} ${p.national}`;
+}
+
 export function ContactPage() {
   const { t, lang } = useLang();
-  const { profile } = useProfile();
-  const [form, setForm] = useState({
-    name: profile?.name ?? '',
-    phone: profile?.phone ?? '',
-    email: '',
-    message: '',
-  });
+  const { profile, session, openRegister, updateProfile } = useProfile();
+  // Вошедший клиент с подтверждённым номером: имя и телефон берутся из аккаунта (так же делает база)
+  const verified = !!session && !!profile?.phone;
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [country, setCountry] = useState<Country>(DEFAULT_COUNTRY);
+  const [national, setNational] = useState('');
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
   const [trap, setTrap] = useState('');
   const [openedAt] = useState(() => Date.now());
 
+  // Профиль загружается после страницы: подставим имя, когда он придёт (не затирая то, что уже ввели)
+  useEffect(() => {
+    if (profile?.name) setForm((f) => (f.name ? f : { ...f, name: profile.name }));
+  }, [profile?.name]);
+
+  // Имя спрашиваем у гостя и у нового клиента, который ещё не указал его в профиле
+  const askName = !verified || !profile?.name;
+
   function validate() {
     const e: Record<string, string> = {};
-    if (form.name.trim().length < 2) e.name = t('contact.errors.name');
+    if (askName && form.name.trim().length < 2) e.name = t('contact.errors.name');
     if (form.message.trim().length < 2) e.message = t('contact.errors.message');
-    const phoneDigits = form.phone.replace(/\D/g, '');
-    if (!phoneDigits && !form.email.trim()) e.contact = t('contact.errors.contact');
-    if (phoneDigits && (phoneDigits.length < 9 || phoneDigits.length > 15)) e.phone = t('contact.errors.phone');
+    if (!verified) {
+      const hasPhone = national.replace(/\D/g, '').length > 0;
+      if (!hasPhone && !form.email.trim()) e.contact = t('contact.errors.contact');
+      if (hasPhone && !isComplete(national, country)) e.phone = t('contact.errors.phone');
+    }
     if (form.email.trim() && !sanitizeEmail(form.email)) e.email = t('contact.errors.email');
     if (!agree) e.policy = t('contact.errors.policy');
     setErrors(e);
@@ -41,9 +58,15 @@ export function ContactPage() {
     if (isRateLimited('contact')) return setErrors({ form: t('common.rate_limit') });
     setState('busy');
     try {
+      const name = (askName ? form.name : profile!.name).trim().slice(0, MAX_NAME);
+      // Новый клиент впервые назвал себя — сохраним имя в профиль (дальше оно подставится само)
+      if (verified && !profile?.name && profile) {
+        await updateProfile({ name, prefs: profile.prefs, marketing: profile.marketing });
+      }
       await saveMessage({
-        name: form.name.slice(0, MAX_NAME),
-        phone: sanitizePhone(form.phone),
+        name,
+        // У вошедшего база всё равно поставит подтверждённый номер аккаунта
+        phone: verified ? profile!.phone : national.trim() ? toE164(national, country) : '',
         email: sanitizeEmail(form.email),
         message: form.message.slice(0, MAX_MESSAGE),
         lang,
@@ -110,20 +133,51 @@ export function ContactPage() {
                 <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
               </label>
             </div>
-            <Field label={t('contact.name')} error={errors.name}>
-              <input className="field" value={form.name} onChange={set('name')} maxLength={MAX_NAME} autoComplete="name" />
-            </Field>
-            <Field label={t('contact.phone')} error={errors.phone || errors.contact}>
-              <input
-                className="field"
-                type="tel"
-                value={form.phone}
-                onChange={set('phone')}
-                placeholder="+998 90 123 45 67"
-                maxLength={20}
-                autoComplete="tel"
-              />
-            </Field>
+
+            {verified ? (
+              <div className="border border-ink/15 px-4 py-3 font-mono text-[12px] leading-[1.7]">
+                <p className="text-mute">{t('contact.signed_as')}</p>
+                <p className="text-[13px]">
+                  {profile!.name ? `${profile!.name} · ` : ''}
+                  {formatPhone(profile!.phone)}
+                </p>
+                <p className="text-mute mt-1">{t('contact.reply_to')}</p>
+                <button type="button" onClick={openRegister} className="underline underline-offset-2 mt-1">
+                  {t('contact.edit_profile')}
+                </button>
+              </div>
+            ) : (
+              <p className="font-mono text-[12px] leading-[1.7] text-ink/70">
+                {t('contact.guest_hint')}{' '}
+                <button type="button" onClick={openRegister} className="underline underline-offset-2">
+                  {t('contact.login')}
+                </button>
+              </p>
+            )}
+
+            {askName && (
+              <Field label={t('contact.name')} error={errors.name}>
+                <input className="field" value={form.name} onChange={set('name')} maxLength={MAX_NAME} autoComplete="name" />
+                {verified && <span className="block font-mono text-[11px] text-mute mt-1">{t('contact.name_saved')}</span>}
+              </Field>
+            )}
+            {!verified && (
+              <div>
+                <span className="field-label">{t('contact.phone')}</span>
+                <PhoneInput
+                  country={country}
+                  national={national}
+                  invalid={!!(errors.phone || errors.contact)}
+                  onChange={(c, n) => {
+                    setCountry(c);
+                    setNational(n);
+                  }}
+                />
+                {(errors.phone || errors.contact) && (
+                  <p className="font-mono text-[11px] text-red-700 mt-1">{errors.phone || errors.contact}</p>
+                )}
+              </div>
+            )}
             <Field label={t('contact.email')} error={errors.email}>
               <input className="field" type="email" value={form.email} onChange={set('email')} maxLength={120} autoComplete="email" />
             </Field>
