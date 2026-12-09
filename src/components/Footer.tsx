@@ -170,10 +170,10 @@ function Newsletter() {
           <button
             type="submit"
             disabled={state === 'busy'}
-            className="w-8 h-8 shrink-0 border border-mist/70 text-paper flex items-center justify-center hover:bg-paper hover:border-paper hover:text-navy transition-colors disabled:opacity-50"
+            className="w-6 h-6 shrink-0 border border-mist/70 text-paper flex items-center justify-center hover:bg-paper hover:border-paper hover:text-navy transition-colors disabled:opacity-50"
             aria-label={t('contact.send')}
           >
-            <Arrow />
+            <Arrow size={9} />
           </button>
         </div>
       )}
@@ -232,16 +232,17 @@ function FooterNav() {
       <h3 className="font-display uppercase text-[13px] leading-none mb-4 text-paper">{title}</h3>
       <ul className="space-y-[7px] font-display uppercase text-[11.5px] leading-tight text-mist">
         {links.map((l) => (
-          <li key={l.label} className="flex items-center gap-2 pl-1">
-            <span className="opacity-60 shrink-0 self-start mt-[1px]">
-              <Arrow size={6} />
-            </span>
+          <li key={l.label} className="pl-1">
+            {/* Стрелка внутри ссылки: при наведении на текст или стрелку светлеют оба */}
             <a
               href={l.to}
-              className="link-u hover:text-paper"
+              className="group inline-flex items-start gap-2 hover:text-paper transition-colors"
               {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              {l.label}
+              <span className="opacity-60 group-hover:opacity-100 shrink-0 mt-[1px] transition-opacity">
+                <Arrow size={6} />
+              </span>
+              <span className="underline-offset-4 decoration-1 group-hover:underline">{l.label}</span>
             </a>
           </li>
         ))}
