@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useEffect, useRef, useState, FormEvent } from 'react';
 import { useLang } from '../context/LangContext';
 import { CONTACTS, SOCIALS } from '../lib/config';
 import { href } from '../lib/router';
@@ -86,6 +86,21 @@ function Newsletter() {
 
   const subscribed = state !== 'done' && (!!known || accountSubscribed);
 
+  // Нажали за пределами формы, а email пустой — сворачиваем обратно (на телефоне поле не «залипает»)
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (formRef.current?.contains(e.target as Node) || email.trim()) return;
+      setOpen(false);
+      setError('');
+      setConsentError('');
+      if (formRef.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open, email]);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     const clean = sanitizeEmail(email);
@@ -110,7 +125,7 @@ function Newsletter() {
   }
 
   return (
-    <form onSubmit={submit} className="w-full max-w-[400px] relative" noValidate>
+    <form ref={formRef} onSubmit={submit} className="w-full max-w-[400px] relative" noValidate>
       {/* Ловушка для ботов: человек это поле не видит */}
       <div className="hp" aria-hidden="true">
         <label>
