@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
-import { translations, type Lang } from '../src/lib/i18n';
+import { ABOUT_PARAGRAPHS, translations, type Lang } from '../src/lib/i18n';
 import { CATEGORIES, type Product } from '../src/lib/products';
 import { LANG_CODES, pathFor, type Route } from '../src/lib/paths';
 import {
@@ -146,7 +146,7 @@ function body(route: Route, lang: Lang, seo: Seo): string {
       break;
     }
     case 'about':
-      main = `<h1>${esc(tr(lang, 'about.title'))}</h1><p>${esc(tr(lang, 'about.p1'))}</p><p>${esc(tr(lang, 'about.p2'))}</p>`;
+      main = `<h1>${esc(tr(lang, 'about.title'))}</h1>` + ABOUT_PARAGRAPHS.map((k) => `<p>${esc(tr(lang, k))}</p>`).join('');
       break;
     case 'contact':
       main =

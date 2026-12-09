@@ -134,19 +134,7 @@ export function ContactPage() {
               </label>
             </div>
 
-            {verified ? (
-              <div className="border border-ink/15 px-4 py-3 font-mono text-[12px] leading-[1.7]">
-                <p className="text-mute">{t('contact.signed_as')}</p>
-                <p className="text-[13px]">
-                  {profile!.name ? `${profile!.name} · ` : ''}
-                  {formatPhone(profile!.phone)}
-                </p>
-                <p className="text-mute mt-1">{t('contact.reply_to')}</p>
-                <button type="button" onClick={openRegister} className="underline underline-offset-2 mt-1">
-                  {t('contact.edit_profile')}
-                </button>
-              </div>
-            ) : (
+            {!verified && (
               <p className="font-mono text-[12px] leading-[1.7] text-ink/70">
                 {t('contact.guest_hint')}{' '}
                 <button type="button" onClick={openRegister} className="underline underline-offset-2">
@@ -155,13 +143,30 @@ export function ContactPage() {
               </p>
             )}
 
-            {askName && (
-              <Field label={t('contact.name')} error={errors.name}>
-                <input className="field" value={form.name} onChange={set('name')} maxLength={MAX_NAME} autoComplete="name" />
-                {verified && <span className="block font-mono text-[11px] text-mute mt-1">{t('contact.name_saved')}</span>}
-              </Field>
-            )}
-            {!verified && (
+            <Field label={t('contact.name')} error={errors.name}>
+              <input
+                className={`field ${askName ? '' : 'text-ink/60 cursor-default'}`}
+                value={askName ? form.name : profile!.name}
+                onChange={set('name')}
+                readOnly={!askName}
+                maxLength={MAX_NAME}
+                autoComplete="name"
+              />
+              {verified && askName && <span className="block font-mono text-[11px] text-mute mt-1">{t('contact.name_saved')}</span>}
+            </Field>
+            {verified ? (
+              <div>
+                <Field label={t('contact.phone')}>
+                  <input className="field text-ink/60 cursor-default" value={formatPhone(profile!.phone)} readOnly />
+                </Field>
+                <p className="font-mono text-[11px] text-mute mt-1">
+                  {t('contact.change_in_account')}{' '}
+                  <button type="button" onClick={openRegister} className="underline underline-offset-2">
+                    {t('contact.edit_profile')}
+                  </button>
+                </p>
+              </div>
+            ) : (
               <div>
                 <span className="field-label">{t('contact.phone')}</span>
                 <PhoneInput

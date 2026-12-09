@@ -1,4 +1,4 @@
-import { translations, type Lang } from './i18n';
+import { ABOUT_PARAGRAPHS, translations, type Lang } from './i18n';
 import { CATEGORIES, products, type Category, type Product } from './products';
 import { LANG_CODES, DEFAULT_LANG, pathFor, type Route } from './paths';
 import { formatPrice } from './format';
@@ -192,9 +192,9 @@ const TERMS_DESC: Record<Lang, string> = {
 };
 
 const ABOUT_TITLE: Record<Lang, string> = {
-  en: 'Our Story — Pelta Nera, Leather Goods from Tashkent',
-  ru: 'История бренда Pelta Nera — кожаные изделия из Ташкента',
-  uz: 'Pelta Nera brend tarixi — Toshkentdan charm buyumlar',
+  en: 'About the brand — Pelta Nera, limited-run leather goods from Tashkent',
+  ru: 'О бренде Pelta Nera — кожаные изделия ограниченным тиражом, Ташкент',
+  uz: 'Pelta Nera brendi haqida — cheklangan nusxadagi charm buyumlar, Toshkent',
 };
 const CONTACT_TITLE: Record<Lang, string> = {
   en: 'Contact Pelta Nera — Orders and Bespoke Leather Goods',
@@ -284,6 +284,7 @@ function organization(lang: Lang) {
     name: BRAND,
     alternateName: ALT_NAMES,
     url: SITE + '/',
+    foundingDate: '2023',
     logo: abs(LOGO),
     image: abs(DEFAULT_IMAGE),
     description: HOME_DESC[lang],
@@ -428,7 +429,7 @@ export function seoFor(route: Route, lang: Lang, product?: Product): Seo {
     }
     case 'about':
       title = ABOUT_TITLE[lang];
-      description = clip(`${tr(lang, 'about.p1')} ${tr(lang, 'about.p2')}`);
+      description = clip(ABOUT_PARAGRAPHS.map((k) => tr(lang, k)).join(' '));
       ld.push(
         { '@type': 'AboutPage', name: tr(lang, 'about.title'), url: abs(path), inLanguage: lang, about: { '@id': `${SITE}/#organization` } },
         breadcrumbs([home, { name: tr(lang, 'about.title'), path }])
