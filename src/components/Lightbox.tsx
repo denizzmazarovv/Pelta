@@ -5,8 +5,9 @@ import { srcSetFor } from '../lib/images';
 const WORD = { ru: 'Фото', uz: 'Surat', en: 'Image' } as const;
 
 /**
- * Фото товара на весь экран: слева узкая полоса с точками и подписью «Название — Фото 2»,
- * фото во всю ширину листаются вниз, справа вверху — закрыть. Esc тоже закрывает, стрелки листают.
+ * Фото товара на весь экран: слева узкая полоса с точками, у каждого фото слева своя подпись
+ * «Название — Фото 2» — прилипает к низу экрана и уезжает вместе с низом фото.
+ * Фото во всю ширину листаются вниз, справа вверху — закрыть. Esc тоже закрывает, стрелки листают.
  */
 export function Lightbox({
   images,
@@ -69,8 +70,8 @@ export function Lightbox({
 
   return (
     <div className="fixed inset-0 z-[150] bg-paper animate-fade-in" role="dialog" aria-modal="true" aria-label={name}>
-      {/* Левая полоса: точки и подпись */}
-      <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center justify-between py-4 select-none">
+      {/* Левая полоса: точки (подписи — у каждого фото) */}
+      <div className="absolute left-0 top-0 w-10 z-10 flex flex-col items-center py-4 select-none">
         <div className="flex flex-col gap-1.5" aria-hidden={images.length < 2}>
           {images.length > 1 &&
             images.map((_, i) => (
@@ -83,19 +84,13 @@ export function Lightbox({
               />
             ))}
         </div>
-        <p
-          className="font-mono italic text-[12px] text-ink whitespace-nowrap"
-          style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-        >
-          {name} — {WORD[lang]} {current + 1}
-        </p>
       </div>
 
       {/* Фото: по одному на экран, листаются вниз */}
       <div
         ref={scroller}
         onScroll={onScroll}
-        className="absolute left-10 right-0 top-0 bottom-0 overflow-y-auto overscroll-contain hide-scrollbar"
+        className="absolute inset-0 overflow-y-auto overscroll-contain hide-scrollbar"
       >
         {images.map((src, i) => (
           <div
@@ -103,16 +98,27 @@ export function Lightbox({
             ref={(el) => {
               items.current[i] = el;
             }}
-            className="w-full aspect-[4/5]"
+            className="flex"
           >
-            <img
-              src={src}
-              srcSet={srcSetFor(src)}
-              sizes="100vw"
-              alt={alts[i] ?? ''}
-              decoding="async"
-              className="w-full h-full object-contain"
-            />
+            {/* Подпись этого фото: прилипает к низу экрана, пока фото видно */}
+            <div className="w-10 shrink-0 flex flex-col justify-end items-center">
+              <p
+                className="sticky bottom-4 font-mono italic text-[12px] text-ink whitespace-nowrap select-none"
+                style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+              >
+                {name} — {WORD[lang]} {i + 1}
+              </p>
+            </div>
+            <div className="flex-1 min-w-0 aspect-[4/5]">
+              <img
+                src={src}
+                srcSet={srcSetFor(src)}
+                sizes="100vw"
+                alt={alts[i] ?? ''}
+                decoding="async"
+                className="w-full h-full object-contain"
+              />
+            </div>
           </div>
         ))}
       </div>
