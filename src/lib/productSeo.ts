@@ -115,22 +115,22 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
   },
   'ch-07': {
     ru: {
-      title: 'Чёрный кожаный кардхолдер Principá — Pelta Nera',
+      title: 'Коричневый кожаный кардхолдер Principá — Pelta Nera',
       description:
-        'Чёрный кардхолдер Principá из натуральной кожи с синей строчкой и золотым знаком Pelta Nera. Ташкент, доставка по Узбекистану.',
-      alts: ['Чёрный кожаный кардхолдер Principá с синей строчкой и золотым знаком', 'Кардхолдер Principá сбоку: синий торец'],
+        'Кардхолдер Principá из коричневой натуральной кожи с синей строчкой и фирменным тиснением. Ташкент, доставка по Узбекистану.',
+      alts: ['Коричневый кожаный кардхолдер Principá с синей строчкой и тиснёным знаком', 'Кардхолдер Principá крупным планом: синий торец и строчка'],
     },
     uz: {
-      title: 'Principá qora charm kartxolderi — Pelta Nera',
+      title: 'Principá jigarrang charm kartxolderi — Pelta Nera',
       description:
-        'Ko‘k chokli va oltin belgili qora tabiiy charm Principá kartxolderi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-      alts: ['Ko‘k chokli va oltin belgili qora charm Principá kartxolderi', 'Principá kartxolderi yon tomondan: ko‘k qirra'],
+        'Ko‘k chokli va brend bo‘rtma belgili jigarrang tabiiy charm Principá kartxolderi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: ['Ko‘k chokli va bo‘rtma belgili jigarrang charm Principá kartxolderi', 'Principá kartxolderi yaqindan: ko‘k qirra va chok'],
     },
     en: {
-      title: 'Principá Black Leather Cardholder — Pelta Nera',
+      title: 'Principá Brown Leather Cardholder — Pelta Nera',
       description:
-        'A black genuine leather cardholder with blue stitching and a gold Pelta Nera mark. Tashkent, delivery across Uzbekistan.',
-      alts: ['Black leather Principá cardholder with blue stitching and a gold mark', 'Principá cardholder, side view of the blue edge'],
+        'A brown genuine leather cardholder with blue stitching and signature embossing. Tashkent, delivery across Uzbekistan.',
+      alts: ['Brown leather Principá cardholder with blue stitching and an embossed mark', 'Principá cardholder close-up of the blue edge and stitching'],
     },
   },
   'ch-08': {
