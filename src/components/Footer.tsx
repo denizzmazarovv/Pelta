@@ -229,7 +229,7 @@ function FooterNav() {
   const { categories } = useCatalog();
   const col = (title: string, links: { label: string; to: string; external?: boolean }[]) => (
     <div>
-      <h3 className="font-display uppercase text-[13px] leading-none mb-4 pb-3 border-b border-mist/20 text-paper">{title}</h3>
+      <h3 className="font-display uppercase text-[13px] leading-none mb-4 text-paper">{title}</h3>
       <ul className="space-y-[7px] font-display uppercase text-[11.5px] leading-tight text-mist">
         {links.map((l) => (
           <li key={l.label} className="flex items-center gap-2 pl-1">
