@@ -1,10 +1,11 @@
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { useLang } from '../context/LangContext';
 import { CONTACTS, SOCIALS } from '../lib/config';
 import { href } from '../lib/router';
 import { useCatalog } from '../context/CatalogContext';
 import { sanitizeEmail } from '../lib/sanitize';
-import { isRateLimited, RateLimitError, subscribe } from '../lib/forms';
+import { isRateLimited, mySubscription, RateLimitError, rememberSubscribed, subscribe, subscribedEmail } from '../lib/forms';
+import { useProfile } from '../context/ProfileContext';
 import { Mark } from './Logo';
 import { useConsent } from '../context/ConsentContext';
 
@@ -59,14 +60,31 @@ export function PrefsPicker({ value, onChange }: { value: string[]; onChange: (v
 
 function Newsletter() {
   const { t, lang } = useLang();
+  const { session } = useProfile();
+  // Уже подписан: email из этого браузера или подписка аккаунта (проверяет база)
+  const [known, setKnown] = useState(() => subscribedEmail());
+  const [accountSubscribed, setAccountSubscribed] = useState(false);
+  const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [prefs, setPrefs] = useState<string[]>([]);
   const [agree, setAgree] = useState(false);
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
   const [error, setError] = useState('');
   const [consentError, setConsentError] = useState('');
+  const [doneText, setDoneText] = useState('');
   const [trap, setTrap] = useState('');
   const [openedAt] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!session) return setAccountSubscribed(false);
+    let alive = true;
+    mySubscription().then((v) => alive && setAccountSubscribed(v));
+    return () => {
+      alive = false;
+    };
+  }, [session?.user.id]);
+
+  const subscribed = state !== 'done' && (!!known || accountSubscribed);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -79,7 +97,10 @@ function Newsletter() {
     setError('');
     setState('busy');
     try {
-      await subscribe(clean, prefs, lang, trap, openedAt);
+      const res = await subscribe(clean, prefs, lang, trap, openedAt);
+      rememberSubscribed(clean);
+      setKnown(clean);
+      setDoneText(res === 'exists' ? t('news.already') : t('news.done'));
       setState('done');
       setEmail('');
     } catch (err) {
@@ -98,14 +119,34 @@ function Newsletter() {
         </label>
       </div>
       <p className="font-sans text-[13px] mb-4 text-paper">{t('news.title')}</p>
-      {state === 'done' ? (
-        <p className="font-mono text-[12px] border-b border-mist/60 pb-3 text-paper">{t('news.done')}</p>
+      {state === 'done' || subscribed ? (
+        <div className="font-mono text-[12px] border-b border-mist/60 pb-3 text-paper flex items-center gap-2">
+          <Check checked size={13} />
+          <span className="flex-1 min-w-0">
+            {state === 'done' ? doneText : t('news.subscribed')}
+            {known && <span className="text-mist"> · {known}</span>}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              rememberSubscribed('');
+              setKnown('');
+              setAccountSubscribed(false);
+              setState('idle');
+              setOpen(true);
+            }}
+            className="text-[10.5px] text-mist underline underline-offset-2 hover:text-paper shrink-0"
+          >
+            {t('news.other')}
+          </button>
+        </div>
       ) : (
         <div className="flex items-center gap-3 border-b border-mist/60 focus-within:border-paper pb-2 transition-colors">
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onFocus={() => setOpen(true)}
             placeholder={t('news.placeholder')}
             className="flex-1 bg-transparent font-mono text-[12.5px] text-paper placeholder:text-mist focus:outline-none min-w-0"
             aria-label="Email"
@@ -128,11 +169,14 @@ function Newsletter() {
         </p>
       )}
 
+      {/* Интересы и согласие — когда начали вводить email */}
+      {open && state !== 'done' && !subscribed && (
+      <>
       <div className="mt-3">
         <PrefsPicker value={prefs} onChange={setPrefs} />
       </div>
 
-      <label className="flex items-start gap-2 mt-4 font-mono text-[10.5px] leading-[1.45] cursor-pointer select-none">
+      <label className="flex items-start gap-2 mt-3 font-mono text-[9.5px] leading-[1.5] text-mist/90 cursor-pointer select-none">
         <input
           type="checkbox"
           checked={agree}
@@ -158,6 +202,8 @@ function Newsletter() {
           {consentError}
         </p>
       )}
+      </>
+      )}
     </form>
   );
 }
@@ -168,10 +214,13 @@ function FooterNav() {
   const { categories } = useCatalog();
   const col = (title: string, links: { label: string; to: string; external?: boolean }[]) => (
     <div>
-      <h3 className="font-display uppercase text-[13px] leading-none mb-3 text-paper">{title}</h3>
-      <ul className="space-y-[6px] font-display uppercase text-[11.5px] leading-tight text-mist">
+      <h3 className="font-display uppercase text-[13px] leading-none mb-4 pb-3 border-b border-mist/20 text-paper">{title}</h3>
+      <ul className="space-y-[7px] font-display uppercase text-[11.5px] leading-tight text-mist">
         {links.map((l) => (
-          <li key={l.label}>
+          <li key={l.label} className="flex items-center gap-2 pl-1">
+            <span className="opacity-60 shrink-0 self-start mt-[1px]">
+              <Arrow size={6} />
+            </span>
             <a
               href={l.to}
               className="link-u hover:text-paper"
@@ -230,7 +279,7 @@ export function Footer() {
         </div>
       </div>
       <div className="px-4 sm:px-5 pb-safe">
-        <div className="border-t border-mist/25 pt-4 pb-8 flex flex-wrap gap-x-5 gap-y-2 font-sans text-[11.5px] sm:text-[12.5px] text-mist">
+        <div className="border-t border-mist/25 pt-4 pb-8 flex flex-wrap gap-x-4 gap-y-1.5 font-sans text-[10px] sm:text-[11px] text-mist">
           {items.map((i) => (
             <span key={i.label} className="whitespace-nowrap">
               {i.label}:{' '}

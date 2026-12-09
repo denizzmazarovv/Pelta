@@ -155,8 +155,50 @@ export async function saveMessage(m: {
   );
 }
 
-export function subscribe(email: string, prefs: string[], lang: Lang, trap?: string, openedAt?: number) {
-  if (looksLikeBot(trap, openedAt)) return Promise.resolve();
-  // Повторная подписка того же email — не ошибка
-  return insert('pn_newsletter', { email: clean(email), prefs, lang }, 'newsletter', true);
+/** Подписка: 'new' — подписали, 'exists' — этот email уже был подписан (это не ошибка). */
+export async function subscribe(
+  email: string,
+  prefs: string[],
+  lang: Lang,
+  trap?: string,
+  openedAt?: number
+): Promise<'new' | 'exists'> {
+  if (looksLikeBot(trap, openedAt)) return 'new';
+  if (!supabase) throw new Error('not_configured');
+  const { error } = await supabase.from('pn_newsletter').insert({ email: clean(email), prefs, lang });
+  if (error) {
+    if (error.code === '23505') {
+      record('newsletter');
+      return 'exists';
+    }
+    if (error.message?.includes('rate_limited')) throw new RateLimitError();
+    throw new Error(error.message);
+  }
+  record('newsletter');
+  return 'new';
+}
+
+const NEWS_KEY = 'pelta_news_email';
+/** Email, который подписали в этом браузере (чтобы не предлагать подписку снова) */
+export function subscribedEmail(): string {
+  try {
+    return localStorage.getItem(NEWS_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+export function rememberSubscribed(email: string) {
+  try {
+    if (email) localStorage.setItem(NEWS_KEY, email);
+    else localStorage.removeItem(NEWS_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Подписан ли вошедший клиент (по аккаунту или email профиля) */
+export async function mySubscription(): Promise<boolean> {
+  if (!supabase) return false;
+  const { data, error } = await supabase.rpc('pn_my_newsletter');
+  return !error && data === true;
 }

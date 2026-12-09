@@ -187,6 +187,9 @@ const ru: Dict = {
   'news.women': 'Женское',
   'news.men': 'Мужское',
   'news.done': 'Спасибо! Вы подписаны.',
+  'news.already': 'Этот email уже подписан на новости.',
+  'news.subscribed': 'Вы подписаны на новости',
+  'news.other': 'Другой email',
   'news.error_email': 'Введите корректный email',
   'news.error_consent': 'Подтвердите согласие',
 
@@ -499,6 +502,9 @@ const uz: Dict = {
   'news.women': "Ayollar uchun",
   'news.men': "Erkaklar uchun",
   'news.done': 'Rahmat! Siz obuna bo‘ldingiz.',
+  'news.already': 'Bu email allaqachon yangiliklarga obuna bo‘lgan.',
+  'news.subscribed': 'Siz yangiliklarga obuna bo‘lgansiz',
+  'news.other': 'Boshqa email',
   'news.error_email': 'To‘g‘ri email kiriting',
   'news.error_consent': 'Rozilikni tasdiqlang',
 
@@ -811,6 +817,9 @@ const en: Dict = {
   'news.women': "Women",
   'news.men': "Men",
   'news.done': 'Thank you! You are subscribed.',
+  'news.already': 'This email is already subscribed.',
+  'news.subscribed': 'You are subscribed to our news',
+  'news.other': 'Another email',
   'news.error_email': 'Enter a valid email',
   'news.error_consent': 'Please confirm your consent',
 
