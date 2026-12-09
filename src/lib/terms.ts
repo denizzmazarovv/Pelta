@@ -423,7 +423,7 @@ const en: Policy = {
         ],
         "How points are used:",
         [
-          "1 point gives a discount of 1 UZS on a later order;",
+          "1 point gives a discount of 1 sum on a later order;",
           "points can reduce no more than 50 per cent of the price of the goods in an order; delivery cannot be paid with points;",
           "points expire 12 months after your last completed order; each completed purchase extends all points for another 12 months.",
         ],

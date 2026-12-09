@@ -8,7 +8,7 @@ export function formatNumber(n: number): string {
 }
 
 /** Валюта: цены на сайте только в сумах (закон о валютном регулировании). */
-export const CURRENCY: Record<Lang, string> = { ru: 'сум', uz: 'so‘m', en: 'UZS' };
+export const CURRENCY: Record<Lang, string> = { ru: 'сум', uz: 'so‘m', en: 'sum' };
 
 /** Цена в сумах: «710 000 сум». */
 export function formatPrice(n: number, lang: Lang = 'ru'): string {

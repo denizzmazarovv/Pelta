@@ -901,7 +901,7 @@ const en: Dict = {
   'points.cart_note': "Points are credited once the order is completed.",
   'points.rate': "Each completed order earns {pct}% of the amount paid.",
   'points.rate_short': "{pct}% in points",
-  'points.use': "1 point = 1 UZS. Points can reduce the price of your next order by up to half. Points are not money: they cannot be withdrawn or transferred.",
+  'points.use': "1 point = 1 sum. Points can reduce the price of your next order by up to half. Points are not money: they cannot be withdrawn or transferred.",
   'points.expire': "They expire on {date} unless you complete a new purchase.",
   'points.spend': "Use {n} points",
   'points.spend_note': "The order price is reduced by this amount. If the order is cancelled, the points come back.",

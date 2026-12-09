@@ -180,7 +180,7 @@ export function ProductPage({ id }: { id: string }) {
           >
             <div className="max-w-[500px] lg:flex-1 lg:min-h-0 lg:overflow-y-auto hide-scrollbar">
               <h1 className="font-mono text-[20px] text-ink">{name}</h1>
-              <p className="pl-[14px] mt-6 lg:mt-3 font-mono text-[13px] leading-[1.7] text-ink/85">{desc}</p>
+              <p className="pl-[14px] mt-6 lg:mt-3 font-mono text-[13px] leading-[1.7] text-ink/85 whitespace-pre-line">{desc}</p>
 
               <Block title={t('product.price')}>
                 <p>
