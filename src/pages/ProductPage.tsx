@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, ReactNode } from 'react';
 import { useLang } from '../context/LangContext';
 import { colorName, swatchBackground } from '../lib/products';
+import { Lightbox, ZoomHint } from '../components/Lightbox';
 import { useCart } from '../context/CartContext';
 import { useCatalog } from '../context/CatalogContext';
 import { Price } from '../components/Price';
@@ -86,6 +87,9 @@ export function ProductPage({ id }: { id: string }) {
   const product = find(id);
   const [color, setColor] = useState(0);
   const [added, setAdded] = useState(false);
+  // Открытое на весь экран фото (номер в галерее)
+  const [zoom, setZoom] = useState<number | null>(null);
+  useEffect(() => setZoom(null), [id]);
 
   useEffect(() => {
     setColor(0);
@@ -124,6 +128,7 @@ export function ProductPage({ id }: { id: string }) {
   }
 
   const [first, ...rest] = product.gallery;
+  const alts = product.gallery.map((_, i) => altFor(product, lang, i));
 
   const actions = (
     <div className="mt-8 lg:mt-0 space-y-2 max-w-[360px]">
@@ -144,42 +149,49 @@ export function ProductPage({ id }: { id: string }) {
           {/* Мобильная лента */}
           <div className="lg:hidden flex overflow-x-auto snap-x snap-mandatory hide-scrollbar bg-paper">
             {product.gallery.map((src, i) => (
-              <img
+              <button
                 key={src + i}
-                src={src}
-                srcSet={srcSetFor(src)}
-                sizes={srcSetFor(src) ? PAGE_SIZES : undefined}
-                alt={altFor(product, lang, i)}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                {...(i === 0 ? { fetchpriority: 'high' } : {})}
-                className="w-full shrink-0 snap-center aspect-[4/5] object-cover"
-              />
+                type="button"
+                onClick={() => setZoom(i)}
+                className="group relative w-full shrink-0 snap-center"
+                aria-label={`${alts[i]} — +`}
+              >
+                <img
+                  src={src}
+                  srcSet={srcSetFor(src)}
+                  sizes={srcSetFor(src) ? PAGE_SIZES : undefined}
+                  alt={alts[i]}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  {...(i === 0 ? { fetchpriority: 'high' } : {})}
+                  className="w-full aspect-[4/5] object-cover"
+                />
+                <ZoomHint />
+              </button>
             ))}
           </div>
 
           {/* Десктоп: фото столбцом */}
           <div className="hidden lg:flex flex-col gap-[3px] bg-paper">
-            <img
-              src={first}
-              srcSet={srcSetFor(first)}
-              sizes={srcSetFor(first) ? PAGE_SIZES : undefined}
-              alt={altFor(product, lang, 0)}
-              loading="lazy"
-              decoding="async"
-              className="w-full aspect-[4/5] object-cover bg-paper"
-            />
-            {rest.map((src, i) => (
-              <img
+            {[first, ...rest].map((src, i) => (
+              <button
                 key={src + i}
-                src={src}
-                srcSet={srcSetFor(src)}
-                sizes={srcSetFor(src) ? PAGE_SIZES : undefined}
-                alt={altFor(product, lang, i + 1)}
-                loading="lazy"
-                decoding="async"
-                className="w-full aspect-[4/5] object-cover bg-paper"
-              />
+                type="button"
+                onClick={() => setZoom(i)}
+                className="group relative block w-full cursor-zoom-in"
+                aria-label={`${alts[i]} — +`}
+              >
+                <img
+                  src={src}
+                  srcSet={srcSetFor(src)}
+                  sizes={srcSetFor(src) ? PAGE_SIZES : undefined}
+                  alt={alts[i]}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/5] object-cover bg-paper"
+                />
+                <ZoomHint />
+              </button>
             ))}
           </div>
         </div>
@@ -277,6 +289,10 @@ export function ProductPage({ id }: { id: string }) {
           </div>
         </div>
       </div>
+
+      {zoom !== null && (
+        <Lightbox images={product.gallery} alts={alts} name={name} start={zoom} onClose={() => setZoom(null)} />
+      )}
 
       {/* Похожие */}
       {related.length > 0 && (
