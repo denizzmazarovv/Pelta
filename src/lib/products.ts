@@ -96,9 +96,9 @@ export const products: Product[] = [
   {
     id: 'ch-05',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Indigo',
-    name_uz: 'Indigo kartxolderi',
-    name_en: 'Indigo Cardholder',
+    name_ru: 'Кардхолдер Indigó',
+    name_uz: 'Indigó kartxolderi',
+    name_en: 'Indigó Cardholder',
     desc_ru: '• Сочетание денима и натуральной кожи.\n• Контрастная отделка и аккуратная строчка.',
     desc_uz: '• Denim va tabiiy charm uyg‘unligi.\n• Kontrast pardoz va puxta chok.',
     desc_en: '• Denim combined with genuine leather.\n• Contrasting trim and neat stitching.',

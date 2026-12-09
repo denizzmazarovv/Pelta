@@ -97,7 +97,10 @@ export function ProductPage({ id }: { id: string }) {
   const desc = product[`desc_${lang}`];
   // Похожие: без других вариантов этого же изделия и без скрытых вариантов
   const sameItem = new Set(siblings(product, products).map((p) => p.id));
-  const listed = products.filter((p) => isListed(p) && p.id !== product.id && !sameItem.has(p.id));
+  // Список начинается со следующего за текущим товара (по кругу), чтобы у каждого товара были свои «похожие»
+  const at = products.findIndex((p) => p.id === product.id);
+  const ring = at < 0 ? products : [...products.slice(at + 1), ...products.slice(0, at)];
+  const listed = ring.filter((p) => isListed(p) && p.id !== product.id && !sameItem.has(p.id));
   const related = listed.filter((p) => p.category === product.category)
     .concat(listed.filter((p) => p.category !== product.category))
     .slice(0, 4);

@@ -75,22 +75,22 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
   },
   'ch-05': {
     ru: {
-      title: 'Кардхолдер Indigo из денима и кожи — Pelta Nera',
+      title: 'Кардхолдер Indigó из денима и кожи — Pelta Nera',
       description:
-        'Кардхолдер Indigo из тёмного денима и коричневой натуральной кожи: компактный аксессуар для карт. Ташкент, доставка по Узбекистану.',
-      alts: ['Кардхолдер Indigo из тёмного денима с коричневым кожаным верхом, вид спереди', 'Кардхолдер Indigo сверху: отделения для карт'],
+        'Кардхолдер Indigó из тёмного денима и коричневой натуральной кожи: компактный аксессуар для карт. Ташкент, доставка по Узбекистану.',
+      alts: ['Кардхолдер Indigó из тёмного денима с коричневым кожаным верхом, вид спереди', 'Кардхолдер Indigó сверху: отделения для карт'],
     },
     uz: {
-      title: 'Indigo kartxolderi, denim va charm — Pelta Nera',
+      title: 'Indigó kartxolderi, denim va charm — Pelta Nera',
       description:
-        'To‘q indigo denim va jigarrang tabiiy charmdan Indigo kartxolderi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-      alts: ['To‘q denim va jigarrang charmdan Indigo kartxolderi, old tomondan', 'Indigo kartxolderi yuqoridan: karta bo‘limlari'],
+        'To‘q indigo denim va jigarrang tabiiy charmdan Indigó kartxolderi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: ['To‘q denim va jigarrang charmdan Indigó kartxolderi, old tomondan', 'Indigó kartxolderi yuqoridan: karta bo‘limlari'],
     },
     en: {
-      title: 'Indigo Denim and Leather Cardholder — Pelta Nera',
+      title: 'Indigó Denim and Leather Cardholder — Pelta Nera',
       description:
-        'The Indigo cardholder in dark denim and brown genuine leather: a compact card holder. Tashkent, delivery across Uzbekistan.',
-      alts: ['Indigo cardholder in dark denim with a brown leather top, front view', 'Indigo cardholder, top view of the card slots'],
+        'The Indigó cardholder in dark denim and brown genuine leather: a compact card holder. Tashkent, delivery across Uzbekistan.',
+      alts: ['Indigó cardholder in dark denim with a brown leather top, front view', 'Indigó cardholder, top view of the card slots'],
     },
   },
   'ch-06': {
