@@ -7,7 +7,31 @@ export type Spec = {
   handmade: boolean;
 };
 
-export type ColorOption = { id: string; colorKey: string };
+/**
+ * Цвет изделия. swatch — образец на странице товара: первый цвет основной (большая часть),
+ * остальные — отделка (строчка, деним, роспись). name — подпись на трёх языках (иначе colorKey из i18n).
+ */
+export type ColorOption = {
+  id: string;
+  colorKey: string;
+  swatch?: string[];
+  name?: { ru: string; uz: string; en: string };
+};
+
+/** Подпись цвета на нужном языке */
+export function colorName(c: ColorOption, lang: 'ru' | 'uz' | 'en', t: (k: string) => string): string {
+  return c.name?.[lang] ?? t(c.colorKey);
+}
+
+/** CSS-фон образца: основной цвет — 60%, отделка делит остаток */
+export function swatchBackground(c: ColorOption): string {
+  const cols = c.swatch?.length ? c.swatch : ['#777777'];
+  if (cols.length === 1) return cols[0];
+  const rest = cols.slice(1);
+  const step = 40 / rest.length;
+  const stops = [`${cols[0]} 0 60%`, ...rest.map((x, i) => `${x} ${60 + i * step}% ${60 + (i + 1) * step}%`)];
+  return `linear-gradient(135deg, ${stops.join(', ')})`;
+}
 
 export type Product = {
   id: string;
@@ -71,7 +95,14 @@ export const products: Product[] = [
     image: '/images/products/nera-denim-cardholder-studio.webp',
     gallery: ['/images/products/nera-denim-cardholder-studio.webp'],
     onLight: true,
-    colors: [DEFAULT_COLOR],
+    colors: [
+      {
+        id: 'denim-navy',
+        colorKey: 'product.color_default',
+        swatch: ['#4a667b', '#1f3247'],
+        name: { ru: 'Деним и тёмно-синяя кожа', uz: 'Denim va to‘q ko‘k charm', en: 'Denim and navy leather' },
+      },
+    ],
     specs: { material: 'product.material_value', dimensions: '105 × 75 × 8 mm', weight: '48 g', handmade: true },
     featured: true,
   },
@@ -88,7 +119,14 @@ export const products: Product[] = [
     image: '/images/products/paint-h-cardholder.webp',
     gallery: ['/images/products/paint-h-cardholder.webp'],
     onLight: true,
-    colors: [DEFAULT_COLOR],
+    colors: [
+      {
+        id: 'cream-paint',
+        colorKey: 'product.color_default',
+        swatch: ['#dcd6c0', '#b23a3a', '#2f5fae'],
+        name: { ru: 'Светлая кожа с росписью', uz: 'Bo‘yalgan och rangli charm', en: 'Light leather, hand-painted' },
+      },
+    ],
     specs: { material: 'product.material_value', dimensions: '110 × 65 × 8 mm', weight: '45 g', handmade: true },
     variant: { group: 'h', values: { paint: 'splash' } },
     featured: true,
@@ -106,7 +144,14 @@ export const products: Product[] = [
     image: '/images/products/indigo-denim-cardholder-front.webp',
     gallery: ['/images/products/indigo-denim-cardholder-front.webp', '/images/products/indigo-denim-cardholder-open.webp'],
     onLight: true,
-    colors: [DEFAULT_COLOR],
+    colors: [
+      {
+        id: 'indigo-brown',
+        colorKey: 'product.color_default',
+        swatch: ['#33425a', '#3a2a24'],
+        name: { ru: 'Деним индиго и тёмно-коричневая кожа', uz: 'Indigo denim va to‘q jigarrang charm', en: 'Indigo denim and dark brown leather' },
+      },
+    ],
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_denim', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
     featured: true,
@@ -124,7 +169,14 @@ export const products: Product[] = [
     image: '/images/products/pure-h-cream-leather-cardholder-front.webp',
     gallery: ['/images/products/pure-h-cream-leather-cardholder-front.webp', '/images/products/pure-h-cream-leather-cardholder-open.webp'],
     onLight: true,
-    colors: [DEFAULT_COLOR],
+    colors: [
+      {
+        id: 'cream-red',
+        colorKey: 'product.color_default',
+        swatch: ['#ded4b6', '#b3262b'],
+        name: { ru: 'Светлая кожа, красная строчка', uz: 'Och rangli charm, qizil chok', en: 'Light leather, red stitching' },
+      },
+    ],
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_value', dimensions: '110 × 65 × 8 mm', weight: '45 g', handmade: true },
     variant: { group: 'h', values: { paint: 'none' } },
@@ -143,7 +195,14 @@ export const products: Product[] = [
     image: '/images/products/firuza-turquoise-leather-cardholder-front.webp',
     gallery: ['/images/products/firuza-turquoise-leather-cardholder-front.webp', '/images/products/firuza-turquoise-leather-cardholder-open.webp'],
     onLight: true,
-    colors: [DEFAULT_COLOR],
+    colors: [
+      {
+        id: 'tiffany',
+        colorKey: 'product.color_default',
+        swatch: ['#449aa5'],
+        name: { ru: 'Цвет Tiffany', uz: 'Tiffany rangi', en: 'Tiffany blue' },
+      },
+    ],
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_value', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
     featured: true,
@@ -161,7 +220,14 @@ export const products: Product[] = [
     image: '/images/products/vintage-denim-cardholder-front.webp',
     gallery: ['/images/products/vintage-denim-cardholder-front.webp'],
     onLight: true,
-    colors: [DEFAULT_COLOR],
+    colors: [
+      {
+        id: 'denim-brown',
+        colorKey: 'product.color_default',
+        swatch: ['#52616e', '#3b2a22'],
+        name: { ru: 'Выбеленный деним и коричневая кожа', uz: 'Oqartirilgan denim va jigarrang charm', en: 'Washed denim and brown leather' },
+      },
+    ],
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_denim', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
     featured: true,
@@ -179,7 +245,14 @@ export const products: Product[] = [
     image: '/images/products/paxta-ivory-leather-cardholder-front.webp',
     gallery: ['/images/products/paxta-ivory-leather-cardholder-front.webp', '/images/products/paxta-ivory-leather-cardholder-angle.webp', '/images/products/paxta-ivory-leather-cardholder-side.webp'],
     onLight: true,
-    colors: [DEFAULT_COLOR],
+    colors: [
+      {
+        id: 'ivory-red',
+        colorKey: 'product.color_default',
+        swatch: ['#cdcaa5', '#b3262b'],
+        name: { ru: 'Светлая кожа, красная строчка', uz: 'Och rangli charm, qizil chok', en: 'Light leather, red stitching' },
+      },
+    ],
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_value', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
     featured: true,
@@ -197,7 +270,14 @@ export const products: Product[] = [
     image: '/images/products/principa-brown-leather-cardholder-front.webp',
     gallery: ['/images/products/principa-brown-leather-cardholder-front.webp', '/images/products/principa-brown-leather-cardholder-angle.webp'],
     onLight: true,
-    colors: [DEFAULT_COLOR],
+    colors: [
+      {
+        id: 'brown-blue',
+        colorKey: 'product.color_default',
+        swatch: ['#2d1b15', '#2f6fd0'],
+        name: { ru: 'Коричневая кожа, синяя строчка', uz: 'Jigarrang charm, ko‘k chok', en: 'Brown leather, blue stitching' },
+      },
+    ],
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_value', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
     featured: true,

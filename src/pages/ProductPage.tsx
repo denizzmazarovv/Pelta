@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, ReactNode } from 'react';
 import { useLang } from '../context/LangContext';
+import { colorName, swatchBackground } from '../lib/products';
 import { useCart } from '../context/CartContext';
 import { useCatalog } from '../context/CatalogContext';
 import { Price } from '../components/Price';
@@ -11,7 +12,6 @@ import { altFor, PAGE_SIZES, srcSetFor } from '../lib/images';
 import { isListed, optionsOf, pick, siblings } from '../lib/variants';
 import { navigate } from '../lib/router';
 
-const SWATCH: Record<string, string> = { tan: '#5a3a22', black: '#151515', cognac: '#8e4a1f' };
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -22,9 +22,14 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Характеристика: раскрывается при наведении (компьютер) или по нажатию на стрелку. */
+/**
+ * Характеристика: при наведении (компьютер) приоткрывается, по нажатию — закрепляется открытой,
+ * пока не нажмут ещё раз или не уйдут со страницы товара.
+ */
 function Fold({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [hover, setHover] = useState(false);
+  const open = pinned || hover;
   const ref = useRef<HTMLDivElement>(null);
   // Раскрыли — показываем целиком, если панель невысокая
   useEffect(() => {
@@ -34,12 +39,18 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
     <div
       ref={ref}
       className="mt-6 lg:mt-4"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}
     >
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          // Закреплённую — открепить и закрыть (даже если курсор ещё над ней)
+          if (pinned) {
+            setPinned(false);
+            setHover(false);
+          } else setPinned(true);
+        }}
         aria-expanded={open}
         className="flex items-center gap-2 font-mono text-[15px] text-ink/85"
       >
@@ -228,29 +239,29 @@ export function ProductPage({ id }: { id: string }) {
                       key={c.id}
                       onClick={() => setColor(i)}
                       className={`w-7 h-7 p-[3px] border ${color === i ? 'border-burgundy' : 'border-transparent hover:border-ink/30'}`}
-                      aria-label={t(c.colorKey)}
+                      aria-label={colorName(c, lang, t)}
                       aria-pressed={color === i}
-                      title={t(c.colorKey)}
+                      title={colorName(c, lang, t)}
                     >
-                      <span className="block w-full h-full" style={{ background: SWATCH[c.id] ?? '#777' }} />
+                      <span className="block w-full h-full" style={{ background: swatchBackground(c) }} />
                     </button>
                   ))}
                 </div>
-                <p className="mt-1">{t(product.colors[color].colorKey)}</p>
+                <p className="mt-1">{colorName(product.colors[color], lang, t)}</p>
               </Block>
             )}
 
               {/* Телефон: кнопки сразу после цвета */}
               <div className="lg:hidden">{actions}</div>
 
-            <Fold title={t('product.material')}>
+            <Fold key={`m-${product.id}`} title={t('product.material')}>
               <p>{t(product.specs.material)}</p>
               <p>
                 {t('product.handmade')}: {product.specs.handmade ? t('product.handmade_yes') : t('product.handmade_no')}
               </p>
             </Fold>
 
-            <Fold title={t('product.size_guide')}>
+            <Fold key={`s-${product.id}`} title={t('product.size_guide')}>
               <p>
                 {t('product.dimensions')}: {product.specs.dimensions}
               </p>

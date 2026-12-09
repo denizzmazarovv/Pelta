@@ -1,6 +1,7 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { useCart } from '../context/CartContext';
 import { useLang } from '../context/LangContext';
+import { colorName } from '../lib/products';
 import { useProfile } from '../context/ProfileContext';
 import { formatNumber, formatPrice } from '../lib/format';
 import { maxPointsFor, pointsOf, pointsPctOf } from '../lib/tiers';
@@ -104,7 +105,7 @@ export function CartDrawer() {
   if (!isOpen) return null;
 
   const name = (p: (typeof items)[0]['product']) => p[`name_${lang}`];
-  const colorLabel = (i: (typeof items)[0]) => t(i.product.colors[i.colorIndex].colorKey);
+  const colorLabel = (i: (typeof items)[0]) => colorName(i.product.colors[i.colorIndex], lang, t);
 
   function validate() {
     const e: Record<string, string> = {};
