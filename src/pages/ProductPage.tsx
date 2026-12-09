@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, ReactNode } from 'react';
 import { useLang } from '../context/LangContext';
 import { colorName, swatchBackground } from '../lib/products';
-import { Lightbox, ZoomHint } from '../components/Lightbox';
+import { Lightbox } from '../components/Lightbox';
 import { useCart } from '../context/CartContext';
 import { useCatalog } from '../context/CatalogContext';
 import { Price } from '../components/Price';
@@ -153,8 +153,8 @@ export function ProductPage({ id }: { id: string }) {
                 key={src + i}
                 type="button"
                 onClick={() => setZoom(i)}
-                className="group relative w-full shrink-0 snap-center"
-                aria-label={`${alts[i]} — +`}
+                className="w-full shrink-0 snap-center"
+                aria-label={alts[i]}
               >
                 <img
                   src={src}
@@ -166,7 +166,6 @@ export function ProductPage({ id }: { id: string }) {
                   {...(i === 0 ? { fetchpriority: 'high' } : {})}
                   className="w-full aspect-[4/5] object-cover"
                 />
-                <ZoomHint />
               </button>
             ))}
           </div>
@@ -178,8 +177,8 @@ export function ProductPage({ id }: { id: string }) {
                 key={src + i}
                 type="button"
                 onClick={() => setZoom(i)}
-                className="group relative block w-full cursor-zoom-in"
-                aria-label={`${alts[i]} — +`}
+                className="block w-full cursor-pn-zoom"
+                aria-label={alts[i]}
               >
                 <img
                   src={src}
@@ -190,7 +189,6 @@ export function ProductPage({ id }: { id: string }) {
                   decoding="async"
                   className="w-full aspect-[4/5] object-cover bg-paper"
                 />
-                <ZoomHint />
               </button>
             ))}
           </div>

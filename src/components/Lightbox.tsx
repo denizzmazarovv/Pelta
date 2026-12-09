@@ -131,18 +131,3 @@ export function Lightbox({
     </div>
   );
 }
-
-/** Кнопка «+»: на компьютере по центру фото при наведении, на телефоне — маленькая в углу */
-export function ZoomHint() {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute right-3 bottom-3 w-8 h-8 lg:w-10 lg:h-10 lg:right-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 rounded-full flex items-center justify-center border border-ink/40 bg-paper/80 text-ink
-        opacity-60 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity"
-    >
-      <svg width="12" height="12" viewBox="0 0 12 12">
-        <path d="M6 1 V11 M1 6 H11" stroke="currentColor" strokeWidth="1.4" />
-      </svg>
-    </span>
-  );
-}
