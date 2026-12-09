@@ -176,10 +176,10 @@ const ru: Dict = {
   'contact.login': 'Войти',
   'contact.name_saved': 'Имя сохранится в вашем профиле.',
 
-  'consent.pre': 'Я ознакомлен(а) с',
-  'consent.link': 'политикой конфиденциальности',
+  'consent.pre': 'Принимаю',
+  'consent.link': 'политику конфиденциальности',
   'cookie.link': 'политике конфиденциальности',
-  'consent.post': "и согласен(на) на обработку персональных данных, в том числе их хранение у сервисов за рубежом и передачу в Telegram, как описано в политике.",
+  'consent.post': "и согласен(на) на обработку моих данных, в том числе за рубежом.",
 
   'news.title': "Подпишитесь на новости",
   'news.placeholder': 'Ваш email…',
@@ -494,7 +494,7 @@ const uz: Dict = {
   'consent.pre': 'Men',
   'consent.link': 'maxfiylik siyosati',
   'cookie.link': 'maxfiylik siyosatida',
-  'consent.post': "bilan tanishdim va shaxsiy ma’lumotlarimni qayta ishlashga, shu jumladan siyosatda yozilganidek ularni xorijdagi xizmatlarda saqlashga va Telegram’ga uzatishga roziman.",
+  'consent.post': "bilan tanishdim va ma’lumotlarim qayta ishlanishiga, jumladan xorijda, roziman.",
 
   'news.title': 'Yangiliklarga obuna bo‘ling',
   'news.placeholder': 'Email manzilingiz…',
@@ -806,10 +806,10 @@ const en: Dict = {
   'contact.login': 'Sign in',
   'contact.name_saved': 'Your name will be saved to your profile.',
 
-  'consent.pre': 'I have read the',
+  'consent.pre': 'I accept the',
   'consent.link': 'privacy policy',
   'cookie.link': 'Privacy Policy',
-  'consent.post': "and agree to the processing of my personal data, including storage with service providers abroad and transfer to Telegram, as described in the policy.",
+  'consent.post': "and consent to the processing of my data, including abroad.",
 
   'news.title': 'Subscribe to our newsletter',
   'news.placeholder': 'Your email here…',
