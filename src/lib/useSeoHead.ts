@@ -27,6 +27,15 @@ export function useSeoHead(route: Route, lang: Lang, product: Product | undefine
     meta('property', 'og:url', abs(s.path));
     meta('property', 'og:image', s.image);
     meta('property', 'og:image:alt', s.title);
+    // Размер картинки: у другой картинки старый размер был бы неверным — убираем
+    if (s.imageSize) {
+      meta('property', 'og:image:width', String(s.imageSize.width));
+      meta('property', 'og:image:height', String(s.imageSize.height));
+      meta('property', 'og:image:type', 'image/jpeg');
+    } else {
+      for (const k of ['og:image:width', 'og:image:height', 'og:image:type'])
+        document.head.querySelector(`meta[property="${k}"]`)?.remove();
+    }
     meta('property', 'og:type', s.type);
     meta('property', 'og:locale', s.locale);
     meta('name', 'twitter:title', s.title);

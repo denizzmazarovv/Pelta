@@ -10,6 +10,8 @@ import {
   SITE,
   abs,
   findPublicProduct,
+  plainDesc,
+  shareImages,
   productPhotos,
   publicProducts,
   publicRoutes,
@@ -76,6 +78,13 @@ function head(seo: Seo, route: Route): string {
     `<meta property="og:description" content="${esc(seo.description)}" />`,
     `<meta property="og:url" content="${esc(abs(seo.path))}" />`,
     `<meta property="og:image" content="${esc(seo.image)}" />`,
+    ...(seo.imageSize
+      ? [
+          `<meta property="og:image:width" content="${seo.imageSize.width}" />`,
+          `<meta property="og:image:height" content="${seo.imageSize.height}" />`,
+          `<meta property="og:image:type" content="image/jpeg" />`,
+        ]
+      : []),
     `<meta property="og:image:alt" content="${esc(seo.title)}" />`,
     `<meta property="og:locale" content="${seo.locale}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
@@ -101,8 +110,14 @@ function body(route: Route, lang: Lang, seo: Seo): string {
     link(pathFor({ name: 'contact' }, lang), tr(lang, 'nav.contact')),
   ].join(' · ');
   const langs = LANG_CODES.map((l) => link(pathFor(route, l), l.toUpperCase())).join(' ');
-  const productItem = (p: Product) =>
-    `<li>${link(pathFor({ name: 'product', id: p.id }, lang), p[`name_${lang}`])} — ${formatPrice(p.price, lang)}</li>`;
+  // В списке товаров — миниатюра главного фото: Google Картинки связывают фото со страницей раздела
+  const productItem = (p: Product) => {
+    const href = pathFor({ name: 'product', id: p.id }, lang);
+    const img = isPhoto(p.image)
+      ? `<a href="${esc(href)}"><img src="${esc(p.image.replace(/\.webp$/, srcSetFor(p.image) ? '-480.webp' : '.webp'))}" alt="${esc(altFor(p, lang, 0))}" width="160" loading="lazy" /></a> `
+      : '';
+    return `<li>${img}${link(href, p[`name_${lang}`])} — ${formatPrice(p.price, lang)}</li>`;
+  };
 
   let main = '';
   switch (route.name) {
@@ -123,7 +138,7 @@ function body(route: Route, lang: Lang, seo: Seo): string {
           .filter((im) => productPhotos(p).includes(im.src))
           .map((im) => `<img src="${esc(im.src)}" alt="${esc(im.alt)}" width="320" loading="lazy" />`)
           .join('') +
-        `<p>${esc(p[`desc_${lang}`])}</p>` +
+        `<p>${esc(p[`desc_${lang}`]).replace(/\n/g, '<br />')}</p>` +
         `<p><strong>${formatPrice(p.price, lang)}</strong></p>` +
         `<ul><li>${esc(tr(lang, 'product.material'))}: ${esc(tr(lang, s.material))}</li>` +
         `<li>${esc(tr(lang, 'product.dimensions'))}: ${esc(s.dimensions)}</li>` +
@@ -177,8 +192,9 @@ function sitemap(): string {
       const alts = seo.alternates
         .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.lang}" href="${esc(a.href)}"/>`)
         .join('\n');
+      // Квадратный JPG на светлом фоне + все фото товара
       const images = product
-        ? productPhotos(product)
+        ? [...shareImages(product).slice(0, 1), ...productPhotos(product)]
             .map((src) => `\n    <image:image><image:loc>${esc(abs(src))}</image:loc></image:image>`)
             .join('')
         : '';
@@ -207,14 +223,15 @@ function merchantFeed(lang: Lang): string {
       // Сначала фото на чистом фоне (так Google предпочитает для главного фото товара)
       const plain = (src: string) => p.onLight || !!p.lightImages?.includes(src);
       const photos = [...productPhotos(p)].sort((x, y) => Number(plain(y)) - Number(plain(x)));
-      const [main, ...more] = photos.map(abs);
+      // Главное — квадратный JPG на светлом фоне (прозрачный фон Merchant Center понимает хуже)
+      const [main, ...more] = [...shareImages(p).slice(0, 1), ...photos].map(abs);
       const link = abs(pathFor({ name: 'product', id: p.id }, lang));
       return [
         '    <item>',
         `      <g:id>${esc(p.id)}</g:id>`,
         ...(p.variant ? [`      <g:item_group_id>${esc(p.variant.group)}</g:item_group_id>`] : []),
         `      <title>${esc(p[`name_${lang}`])}</title>`,
-        `      <description>${esc(p[`desc_${lang}`])}</description>`,
+        `      <description>${esc(plainDesc(p, lang))}</description>`,
         `      <link>${esc(link)}</link>`,
         `      <g:image_link>${esc(main)}</g:image_link>`,
         ...more.slice(0, 10).map((m) => `      <g:additional_image_link>${esc(m)}</g:additional_image_link>`),

@@ -4,6 +4,7 @@ import { LANG_CODES, DEFAULT_LANG, pathFor, type Route } from './paths';
 import { formatPrice } from './format';
 import { PRODUCT_SEO } from './productSeo';
 import { isPhoto } from './images';
+import { SHARE_IMAGES } from './shareImages';
 import { isListed } from './variants';
 
 /**
@@ -226,6 +227,8 @@ export type Seo = {
   description: string;
   path: string;
   image: string;
+  /** Размер картинки превью (если известен) */
+  imageSize?: { width: number; height: number };
   type: 'website' | 'product';
   /** false — страницу не индексировать */
   index: boolean;
@@ -238,6 +241,28 @@ const ogImage = (img: string | undefined) => abs(img && isPhoto(img) ? img : DEF
 
 /** Настоящие фото товара (рисунки-заглушки поисковикам картинок не отдаём) */
 export const productPhotos = (p: Product) => p.gallery.filter(isPhoto);
+
+/**
+ * JPG главного фото на светлом фоне для поиска и превью ссылок: 1:1, 4:3, 16:9 (так просит Google).
+ * Делает scripts/share-images.py. Нет картинок — пустой список.
+ */
+export const shareImages = (p: Product): string[] =>
+  SHARE_IMAGES.has(p.id) ? ['1x1', '4x3', '16x9'].map((r) => `/images/share/${p.id}-${r}.jpg`) : [];
+
+/** Картинка превью ссылки (Telegram, WhatsApp, Google): JPG 16:9, иначе главное фото */
+export function shareImage(p: Product): { src: string; size?: Seo['imageSize'] } {
+  return SHARE_IMAGES.has(p.id)
+    ? { src: `/images/share/${p.id}-16x9.jpg`, size: { width: 1200, height: 675 } }
+    : { src: p.image };
+}
+
+/** Описание товара одной строкой, без маркеров «•» (для разметки и фида) */
+export const plainDesc = (p: Product, lang: Lang) =>
+  p[`desc_${lang}`]
+    .split('\n')
+    .map((l) => l.replace(/^\s*•\s*/, '').trim())
+    .filter(Boolean)
+    .join(' ');
 
 /** Заголовок товара для Google */
 export function productTitle(p: Product, lang: Lang): string {
@@ -288,12 +313,12 @@ function breadcrumbs(items: { name: string; path: string }[]) {
 }
 
 function productLd(p: Product, lang: Lang, path: string) {
-  const photos = productPhotos(p).map(abs);
+  const photos = [...shareImages(p), ...productPhotos(p)].map(abs);
   return {
     '@type': 'Product',
     '@id': abs(path) + '#product',
     name: p[`name_${lang}`],
-    description: p[`desc_${lang}`],
+    description: plainDesc(p, lang),
     url: abs(path),
     sku: p.id,
     productID: p.id,
@@ -322,6 +347,7 @@ export function seoFor(route: Route, lang: Lang, product?: Product): Seo {
   let title = HOME_TITLE[lang];
   let description = HOME_DESC[lang];
   let image = DEFAULT_IMAGE;
+  let imageSize: Seo['imageSize'];
   let type: Seo['type'] = 'website';
   let index = true;
   const ld: object[] = [];
@@ -339,8 +365,13 @@ export function seoFor(route: Route, lang: Lang, product?: Product): Seo {
           position: i + 1,
           url: abs(pathFor({ name: 'product', id: p.id }, lang)),
           name: p[`name_${lang}`],
+          ...(isPhoto(shareImage(p).src) ? { image: abs(shareImage(p).src) } : {}),
         })),
       };
+      // Превью раздела — первый товар (у главной остаётся фото бренда)
+      if (route.category !== 'all' && list[0] && isPhoto(shareImage(list[0]).src)) {
+        ({ src: image, size: imageSize } = shareImage(list[0]));
+      }
       if (route.category === 'all') {
         ld.push(
           organization(lang),
@@ -380,7 +411,7 @@ export function seoFor(route: Route, lang: Lang, product?: Product): Seo {
       const name = product[`name_${lang}`];
       title = productTitle(product, lang);
       description = productDescription(product, lang);
-      image = product.image;
+      ({ src: image, size: imageSize } = shareImage(product));
       type = 'product';
       if (product.exclusive || product.category === 'exclusive') index = false;
       else {
@@ -437,6 +468,7 @@ export function seoFor(route: Route, lang: Lang, product?: Product): Seo {
     description,
     path,
     image: ogImage(image),
+    ...(imageSize && isPhoto(image) ? { imageSize } : {}),
     type,
     index,
     alternates,
