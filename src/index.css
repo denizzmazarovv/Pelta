@@ -6,6 +6,19 @@
    paper (фон) · ash (подписи, блоки) · ink (тёмно-синий текст) · navy (футер)
    smoke (плитки товаров) · burgundy (кнопки действий и выбранное) */
 
+/*
+  Телефоны (iPhone): если шрифт в поле меньше 16px, Safari сам приближает страницу при нажатии
+  и обратно не отдаляет. На сенсорных экранах в полях ввода — 16px, тогда приближения нет совсем.
+  Крупные поля (код из Telegram) помечены pn-keep-size и остаются как есть.
+*/
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not(.pn-keep-size),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;

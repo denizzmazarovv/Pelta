@@ -53,7 +53,7 @@ function useAuthError() {
 function CodeInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <input
-      className="field text-[22px] tracking-[0.4em] h-14"
+      className="field pn-keep-size text-[22px] tracking-[0.4em] h-14"
       value={value}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
       inputMode="numeric"
