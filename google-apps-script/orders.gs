@@ -1006,3 +1006,67 @@ function pnBackupExport_() {
   return res.getBlob();
 }
 // DriveApp.getFileById — упоминание нужно, чтобы скрипт получил доступ на выгрузку PDF
+
+// ====================
+// ОФОРМЛЕНИЕ листа «Serial ID» — только вид: значения, заголовки и формулы не меняются.
+// Можно запускать повторно (pnStyleSerialSheet в редакторе).
+// ====================
+function pnStyleSerialSheet() {
+  var sh = SpreadsheetApp.getActive().getSheetByName('Serial ID');
+  if (!sh) throw new Error('Нет листа Serial ID');
+  var NAVY = '#1A2540', GREY = '#6B7390', LINE = '#E1E4EC', SOFT = '#F5F6F9', PRIVATE = '#3A4560';
+  var rows = Math.max(sh.getMaxRows(), 300);
+  if (sh.getMaxRows() < rows) sh.insertRowsAfter(sh.getMaxRows(), rows - sh.getMaxRows());
+
+  sh.setHiddenGridlines(true);
+  sh.getRange(1, 1, rows, 18).setBorder(false, false, false, false, false, false); // старые рамки
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, rows, 18).setFontFamily('Arial').setFontSize(10).setFontColor(NAVY).setVerticalAlignment('middle');
+
+  // --- Таблица A:J ---
+  sh.getBandings().forEach(function (b) { b.remove(); });
+  var data = sh.getRange(1, 1, rows, 10);
+  var band = data.applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false);
+  band.setHeaderRowColor(NAVY).setFirstRowColor('#FFFFFF').setSecondRowColor(SOFT);
+
+  var head = sh.getRange(1, 1, 1, 10);
+  head.setFontColor('#FFFFFF').setFontWeight('bold').setFontSize(10).setHorizontalAlignment('left').setWrap(false);
+  sh.getRange(1, 9, 1, 2).setBackground(PRIVATE);           // Phone, User — внутренние
+  sh.getRange('I1').setNote('Только для своих: телефон и пользователь нигде не показываются — ни в Serial ID, ни в боте.');
+  sh.getRange('G1').setNote('Считается формулой PN_SERIAL. Не вписывайте вручную.');
+  sh.setRowHeight(1, 34);
+  sh.setRowHeights(2, rows - 1, 26);
+
+  sh.getRange(2, 1, rows - 1, 10)
+    .setBorder(null, null, null, null, null, true, LINE, SpreadsheetApp.BorderStyle.SOLID);
+
+  var widths = { 1: 44, 2: 96, 3: 62, 4: 120, 5: 120, 6: 128, 7: 190, 8: 190, 9: 140, 10: 130 };
+  Object.keys(widths).forEach(function (c) { sh.setColumnWidth(Number(c), widths[c]); });
+
+  sh.getRange(2, 1, rows - 1, 1).setHorizontalAlignment('center').setFontColor(GREY);   // id
+  sh.getRange(2, 2, rows - 1, 1).setNumberFormat('dd.mm.yyyy').setHorizontalAlignment('left');
+  sh.getRange(2, 3, rows - 1, 1).setHorizontalAlignment('center');                       // сезон
+  sh.getRange(2, 7, rows - 1, 1).setFontFamily('Roboto Mono').setFontWeight('bold').setFontSize(10.5);
+  sh.getRange(2, 8, rows - 1, 1).setWrap(true).setFontColor(GREY);                       // comments
+  sh.getRange(2, 9, rows - 1, 2).setFontColor(PRIVATE);
+
+  // Без выпадающих списков: стрелки на пустых строках мешают читать
+  sh.getRange(2, 1, rows - 1, 10).clearDataValidations();
+
+  // --- Справочник справа (K:R) — карточкой, ячейки не двигаются ---
+  sh.setColumnWidth(11, 110); sh.setColumnWidth(12, 190); sh.setColumnWidth(13, 28);
+  sh.setColumnWidth(14, 230); sh.setColumnWidth(15, 56); sh.setColumnWidth(16, 30);
+  sh.setColumnWidth(17, 96); sh.setColumnWidth(18, 34);
+  sh.getRange('K2:R15').setBackground(SOFT).setFontSize(9.5)
+    .setBorder(true, true, true, true, null, null, LINE, SpreadsheetApp.BorderStyle.SOLID);
+  sh.getRange('K2:K15').setFontWeight('bold');
+  sh.getRange('L2:L15').setFontColor(GREY);
+  sh.getRange('M2:M15').setHorizontalAlignment('center').setFontWeight('bold');
+  sh.getRange('N2:N15').setFontColor(GREY).setFontStyle('italic');
+  sh.getRange('O5:O15').setHorizontalAlignment('right').setFontColor(GREY);
+  sh.getRange('P5:P15').setHorizontalAlignment('center').setFontWeight('bold');
+  sh.getRange('Q4:Q15').setFontColor(GREY);
+  sh.getRange('R4:R15').setHorizontalAlignment('center').setFontWeight('bold').setFontFamily('Roboto Mono');
+  sh.getRange('K17:R19').setFontSize(9).setFontColor(GREY);
+  sh.getRange('K17').setFontWeight('bold').setFontColor(NAVY);
+}
