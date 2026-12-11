@@ -6,6 +6,7 @@ import { useCatalog } from '../context/CatalogContext';
 import { sanitizeEmail } from '../lib/sanitize';
 import { isRateLimited, mySubscription, RateLimitError, rememberSubscribed, subscribe, subscribedEmail } from '../lib/forms';
 import { useProfile } from '../context/ProfileContext';
+import { isTouch, resetPageZoom } from '../lib/zoom';
 import { Mark } from './Logo';
 import { useConsent } from '../context/ConsentContext';
 
@@ -86,20 +87,38 @@ function Newsletter() {
 
   const subscribed = state !== 'done' && (!!known || accountSubscribed);
 
-  // Нажали за пределами формы, а email пустой — сворачиваем обратно (на телефоне поле не «залипает»)
+  /*
+    Телефон: при нажатии на поле iPhone приближает его (шрифт поля нарочно меньше 16px), чтобы был виден email.
+    Нажали в любое место вне подписки — убираем клавиатуру и возвращаем обычный масштаб (даже если email уже ввели).
+    Если email пустой — ещё и сворачиваем подписку до одного поля.
+  */
   const formRef = useRef<HTMLFormElement>(null);
+  const downInside = useRef(false);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
-      if (formRef.current?.contains(e.target as Node) || email.trim()) return;
+      const inside = !!formRef.current?.contains(e.target as Node);
+      downInside.current = inside;
+      if (inside) return;
+      const focused = formRef.current?.contains(document.activeElement);
+      if (focused) (document.activeElement as HTMLElement).blur();
+      if (isTouch()) resetPageZoom();
+      if (email.trim()) return;
       setOpen(false);
       setError('');
       setConsentError('');
-      if (formRef.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     };
-    document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
   }, [open, email]);
+
+  // Клавиатуру закрыли кнопкой «Готово» — тоже вернуть масштаб (но не при нажатии на «Все/Женское/Мужское»)
+  function onEmailBlur() {
+    setTimeout(() => {
+      if (!downInside.current && isTouch()) resetPageZoom();
+      downInside.current = false;
+    }, 0);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -162,8 +181,9 @@ function Newsletter() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onFocus={() => setOpen(true)}
+            onBlur={onEmailBlur}
             placeholder={t('news.placeholder')}
-            className="flex-1 bg-transparent font-mono text-[12.5px] text-paper placeholder:text-mist focus:outline-none min-w-0"
+            className="pn-keep-size flex-1 bg-transparent font-mono text-[12.5px] text-paper placeholder:text-mist focus:outline-none min-w-0"
             aria-label="Email"
             maxLength={120}
           />
