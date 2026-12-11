@@ -4,7 +4,7 @@ import { CONTACTS, SOCIALS } from '../lib/config';
 import { href } from '../lib/router';
 import { useCatalog } from '../context/CatalogContext';
 import { sanitizeEmail } from '../lib/sanitize';
-import { isRateLimited, mySubscription, RateLimitError, rememberSubscribed, subscribe, subscribedEmail } from '../lib/forms';
+import { isRateLimited, markAccountSubscribed, RateLimitError, rememberSubscribed, subscribe, subscribedEmail } from '../lib/forms';
 import { useProfile } from '../context/ProfileContext';
 import { isTouch, resetPageZoom } from '../lib/zoom';
 import { Mark } from './Logo';
@@ -61,10 +61,11 @@ export function PrefsPicker({ value, onChange }: { value: string[]; onChange: (v
 
 function Newsletter() {
   const { t, lang } = useLang();
-  const { session } = useProfile();
-  // Уже подписан: email из этого браузера или подписка аккаунта (проверяет база)
+  const { session, profile, refreshProfile } = useProfile();
+  // Уже подписан: у вошедшего — галочка в профиле (одна подписка на сайте и в профиле),
+  // у гостя — email, подписанный в этом браузере
   const [known, setKnown] = useState(() => subscribedEmail());
-  const [accountSubscribed, setAccountSubscribed] = useState(false);
+  const [other, setOther] = useState(false); // «Другой email» — показать форму, даже если подписан
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [prefs, setPrefs] = useState<string[]>([]);
@@ -76,16 +77,7 @@ function Newsletter() {
   const [trap, setTrap] = useState('');
   const [openedAt] = useState(() => Date.now());
 
-  useEffect(() => {
-    if (!session) return setAccountSubscribed(false);
-    let alive = true;
-    mySubscription().then((v) => alive && setAccountSubscribed(v));
-    return () => {
-      alive = false;
-    };
-  }, [session?.user.id]);
-
-  const subscribed = state !== 'done' && (!!known || accountSubscribed);
+  const subscribed = state !== 'done' && !other && (session ? (profile ? profile.marketing : !!known) : !!known);
 
   /*
     Телефон: при нажатии на поле iPhone приближает его (шрифт поля нарочно меньше 16px), чтобы был виден email.
@@ -133,8 +125,13 @@ function Newsletter() {
     try {
       const res = await subscribe(clean, prefs, lang, trap, openedAt);
       rememberSubscribed(clean);
+      if (session) {
+        await markAccountSubscribed(session.user.id).catch(() => undefined);
+        refreshProfile();
+      }
       setKnown(clean);
       setDoneText(res === 'exists' ? t('news.already') : t('news.done'));
+      setOther(false);
       setState('done');
       setEmail('');
     } catch (err) {
@@ -165,7 +162,7 @@ function Newsletter() {
             onClick={() => {
               rememberSubscribed('');
               setKnown('');
-              setAccountSubscribed(false);
+              setOther(true);
               setState('idle');
               setOpen(true);
             }}

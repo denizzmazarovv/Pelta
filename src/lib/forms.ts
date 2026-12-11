@@ -196,9 +196,18 @@ export function rememberSubscribed(email: string) {
   }
 }
 
-/** Подписан ли вошедший клиент (по аккаунту или email профиля) */
+/** Подписан ли вошедший клиент (галочка «Хочу получать новости» в профиле) */
 export async function mySubscription(): Promise<boolean> {
   if (!supabase) return false;
   const { data, error } = await supabase.rpc('pn_my_newsletter');
   return !error && data === true;
+}
+
+/**
+ * Вошедший клиент подписался в футере → галочка в профиле.
+ * Новую подписку отмечает и сама база; это нужно, когда email уже был в списке.
+ */
+export async function markAccountSubscribed(userId: string): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('profiles').update({ marketing: true }).eq('id', userId);
 }

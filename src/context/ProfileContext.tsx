@@ -34,6 +34,8 @@ type AuthContextType = {
   /** Уровень, роль, скидка, прогресс — с сервера. */
   status: MemberStatus | null;
   refreshStatus: () => void;
+  /** Перечитать профиль (например, после подписки в футере). */
+  refreshProfile: () => void;
   registerOpen: boolean;
   openRegister: () => void;
   closeRegister: () => void;
@@ -146,6 +148,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     status,
     refreshStatus: () => {
       if (supabase && session) supabase.rpc('pn_my_status').then(({ data }) => setStatus((data as MemberStatus | null) ?? null));
+    },
+    refreshProfile: () => {
+      if (session) void loadProfile(session);
     },
     registerOpen,
     openRegister,
