@@ -152,7 +152,7 @@ function Newsletter() {
           <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
         </label>
       </div>
-      <p className="font-sans text-[13px] mb-4 text-paper">{t('news.title')}</p>
+      <p className="font-sans text-[15px] lg:text-[13px] mb-4 text-paper">{t('news.title')}</p>
       {state === 'done' || subscribed ? (
         <div className="font-mono text-[12px] border-b border-mist/60 pb-3 text-paper flex items-center gap-2">
           <Check checked size={13} />
@@ -183,17 +183,18 @@ function Newsletter() {
             onFocus={() => setOpen(true)}
             onBlur={onEmailBlur}
             placeholder={t('news.placeholder')}
-            className="pn-keep-size flex-1 bg-transparent font-mono text-[12.5px] text-paper placeholder:text-mist focus:outline-none min-w-0"
+            className="flex-1 bg-transparent font-mono text-[16px] lg:text-[12.5px] text-paper placeholder:text-mist focus:outline-none min-w-0 py-1 lg:py-0"
             aria-label="Email"
             maxLength={120}
           />
           <button
             type="submit"
             disabled={state === 'busy'}
-            className="w-6 h-6 shrink-0 border border-mist/70 text-paper flex items-center justify-center hover:bg-paper hover:border-paper hover:text-navy transition-colors disabled:opacity-50"
+            className="w-9 h-9 lg:w-6 lg:h-6 shrink-0 border border-mist/70 text-paper flex items-center justify-center hover:bg-paper hover:border-paper hover:text-navy transition-colors disabled:opacity-50"
             aria-label={t('contact.send')}
           >
-            <Arrow size={9} />
+            <span className="lg:hidden"><Arrow size={11} /></span>
+            <span className="hidden lg:inline"><Arrow size={9} /></span>
           </button>
         </div>
       )}
@@ -249,18 +250,19 @@ function FooterNav() {
   const { categories } = useCatalog();
   const col = (title: string, links: { label: string; to: string; external?: boolean }[]) => (
     <div>
-      <h3 className="font-display uppercase text-[13px] leading-none mb-4 text-paper">{title}</h3>
-      <ul className="space-y-[7px] font-display uppercase text-[11.5px] leading-tight text-mist">
+      <h3 className="font-display uppercase text-[15px] lg:text-[13px] leading-none mb-2 lg:mb-4 text-paper">{title}</h3>
+      <ul className="lg:space-y-[7px] font-display uppercase text-[14px] lg:text-[11.5px] leading-tight text-mist">
         {links.map((l) => (
-          <li key={l.label} className="pl-1">
+          <li key={l.label} className="pl-4 lg:pl-1 py-[9px] lg:py-0">
             {/* Стрелка внутри ссылки: при наведении на текст или стрелку светлеют оба */}
             <a
               href={l.to}
-              className="group inline-flex items-start gap-2 hover:text-paper transition-colors"
+              className="group inline-flex items-center lg:items-start gap-2.5 lg:gap-2 hover:text-paper transition-colors"
               {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              <span className="opacity-60 group-hover:opacity-100 shrink-0 mt-[1px] transition-opacity">
-                <Arrow size={6} />
+              <span className="opacity-60 group-hover:opacity-100 shrink-0 lg:mt-[1px] flex transition-opacity">
+                <span className="lg:hidden"><Arrow size={7} /></span>
+                <span className="hidden lg:inline"><Arrow size={6} /></span>
               </span>
               <span className="underline-offset-4 decoration-1 group-hover:underline">{l.label}</span>
             </a>
@@ -270,7 +272,7 @@ function FooterNav() {
     </div>
   );
   return (
-    <nav aria-label={t('nav.menu')} className="hidden lg:grid grid-cols-4 gap-10 xl:gap-16 pt-1">
+    <nav aria-label={t('nav.menu')} className="flex flex-col gap-8 lg:grid lg:grid-cols-4 lg:gap-10 xl:gap-16 pt-1">
       {col(t('menu.collection'), [
         { label: t('cat.all'), to: href.category('all') },
         ...categories.map((c) => ({ label: t(`cat.${c}`), to: href.category(c) })),
@@ -308,14 +310,48 @@ export function Footer() {
 
   return (
     <footer className="bg-navy text-mist border-t-[3px] border-burgundy">
-      <div className="flex justify-end lg:justify-between gap-10 px-4 sm:px-5 pt-6 pb-9">
+      <div className="flex flex-col-reverse lg:flex-row lg:justify-between gap-12 lg:gap-10 px-4 sm:px-5 pt-8 lg:pt-6 pb-10 lg:pb-9">
         <FooterNav />
         <div className="w-full sm:w-[400px] shrink-0">
           <Newsletter />
         </div>
       </div>
       <div className="px-4 sm:px-5 pb-safe">
-        <div className="border-t border-mist/25 pt-4 pb-8 flex flex-wrap gap-x-4 gap-y-1.5 font-sans text-[10px] sm:text-[11px] text-mist">
+        {/* Телефон: как у Maison Margiela — ©, ссылки через запятую с подчёркиванием, реквизиты строками */}
+        <div className="lg:hidden border-t border-mist/25 pt-6 pb-10 space-y-5 font-sans text-[13px] leading-[1.7] text-mist">
+          <p>
+            © {year} Pelta Nera. {t('footer.rights')}
+          </p>
+          <p>
+            <a href={href.terms} className="underline underline-offset-4 decoration-1">
+              {t('footer.terms')}
+            </a>
+            ,{' '}
+            <a href={href.privacy} className="underline underline-offset-4 decoration-1">
+              {t('footer.privacy')}
+            </a>
+            ,{' '}
+            <button onClick={openSettings} className="underline underline-offset-4 decoration-1">
+              {t('cookie.settings')}
+            </button>
+            .
+          </p>
+          <p>
+            {items.map((i) => (
+              <span key={i.label} className="block">
+                {i.label}:{' '}
+                {i.to ? (
+                  <a href={i.to} className="underline underline-offset-4 decoration-1">
+                    {i.value}
+                  </a>
+                ) : (
+                  i.value
+                )}
+              </span>
+            ))}
+          </p>
+        </div>
+        <div className="hidden lg:flex border-t border-mist/25 pt-4 pb-8 flex-wrap gap-x-4 gap-y-1.5 font-sans text-[10px] sm:text-[11px] text-mist">
           {items.map((i) => (
             <span key={i.label} className="whitespace-nowrap">
               {i.label}:{' '}
