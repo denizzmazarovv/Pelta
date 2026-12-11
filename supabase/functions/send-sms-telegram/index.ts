@@ -199,6 +199,9 @@ const T: Record<L, Record<string, string>> = {
     back: '↩️ Вернуться на сайт',
     notOwn: 'Пожалуйста, отправьте свой номер кнопкой «Поделиться номером», а не чужой контакт.',
     hint: 'Нажмите кнопку «Поделиться номером» ниже.',
+    hintKnown: '🔎 Чтобы проверить изделие, нажмите «Проверить сертификат» ниже или просто отправьте номер из сертификата.',
+    cmdCheck: 'Проверить сертификат',
+    cmdStart: 'Начать',
     code:
       '🔐 Код подтверждения: {code}\n\nЭтот код нужен только для подтверждения номера телефона на сайте peltanera.com. Действует 10 минут.\n\nНикому не сообщайте код — сотрудники Pelta Nera никогда его не спрашивают.',
     check:
@@ -239,6 +242,9 @@ const T: Record<L, Record<string, string>> = {
     back: '↩️ Saytga qaytish',
     notOwn: 'Iltimos, boshqa kontaktni emas, o‘z raqamingizni «Raqamni ulashish» tugmasi orqali yuboring.',
     hint: 'Quyidagi «Raqamni ulashish» tugmasini bosing.',
+    hintKnown: '🔎 Mahsulotni tekshirish uchun pastdagi «Sertifikatni tekshirish» tugmasini bosing yoki sertifikatdagi raqamni yuboring.',
+    cmdCheck: 'Sertifikatni tekshirish',
+    cmdStart: 'Boshlash',
     code:
       '🔐 Tasdiqlash kodi: {code}\n\nBu kod faqat peltanera.com saytida telefon raqamingizni tasdiqlash uchun kerak. 10 daqiqa amal qiladi.\n\nKodni hech kimga aytmang — Pelta Nera xodimlari uni hech qachon so‘ramaydi.',
     check:
@@ -279,6 +285,9 @@ const T: Record<L, Record<string, string>> = {
     back: '↩️ Back to the website',
     notOwn: 'Please share your own number using the “Share my number” button, not someone else’s contact.',
     hint: 'Tap the “Share my number” button below.',
+    hintKnown: '🔎 To verify an item, tap “Verify a certificate” below or just send the number from the certificate.',
+    cmdCheck: 'Verify a certificate',
+    cmdStart: 'Start',
     code:
       '🔐 Confirmation code: {code}\n\nThis code is only for confirming your phone number on peltanera.com. Valid for 10 minutes.\n\nNever share it — Pelta Nera staff will never ask for it.',
     check:
@@ -340,7 +349,14 @@ type SerialReply = {
   special?: boolean;
 };
 
-async function verifySerial(client: Client, chatId: number, serial: string, t: Record<string, string>, lang: L) {
+async function verifySerial(
+  client: Client,
+  chatId: number,
+  serial: string,
+  t: Record<string, string>,
+  lang: L,
+  keyboard?: Record<string, unknown>,
+) {
   // Telegram ID не храним: только HMAC с ключом бота (по нему нельзя узнать чат)
   const tag = await hmacHex(`pelta-serial:${env('TELEGRAM_BOT_TOKEN')}`, String(chatId));
   const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
@@ -350,7 +366,7 @@ async function verifySerial(client: Client, chatId: number, serial: string, t: R
   ]);
   if ((mine.count ?? 0) >= SERIAL_PER_CHAT_HOUR || (all.count ?? 0) >= SERIAL_ALL_HOUR) {
     if ((mine.count ?? 0) === SERIAL_PER_CHAT_HOUR) secLog('serial_rate_limited', { chat: tagOf(tag) });
-    await tg('sendMessage', { chat_id: chatId, text: t.verifyLimit });
+    await tg('sendMessage', { chat_id: chatId, text: t.verifyLimit, reply_markup: keyboard });
     return;
   }
 
@@ -400,7 +416,7 @@ async function verifySerial(client: Client, chatId: number, serial: string, t: R
       text += t.verifyOften;
       secLog('serial_checked_often', { serial: tagOf(await sha256(serial)), chats: others.size + 1 });
     }
-    await tg('sendMessage', { chat_id: chatId, text });
+    await tg('sendMessage', { chat_id: chatId, text, reply_markup: keyboard });
     return;
   }
   const key: Record<string, string> = {
@@ -410,10 +426,33 @@ async function verifySerial(client: Client, chatId: number, serial: string, t: R
     rate: 'verifyLimit',
     error: 'verifyError',
   };
-  await tg('sendMessage', { chat_id: chatId, text: t[key[result]] });
+  await tg('sendMessage', { chat_id: chatId, text: t[key[result]], reply_markup: keyboard });
 }
 
 type Client = ReturnType<typeof db>;
+
+/**
+ * Кнопка «Меню» рядом с полем ввода: «Проверить сертификат» видна всегда, даже если клавиатура скрыта.
+ * Ставится один раз на запуск функции (повтор безопасен).
+ */
+let commandsSet = false;
+function ensureCommands() {
+  if (commandsSet) return;
+  commandsSet = true;
+  const cmds = (l: L) => [
+    { command: 'check', description: T[l].cmdCheck },
+    { command: 'start', description: T[l].cmdStart },
+  ];
+  background(
+    Promise.all([
+      tg('setMyCommands', { commands: cmds('ru') }),
+      tg('setMyCommands', { commands: cmds('ru'), language_code: 'ru' }),
+      tg('setMyCommands', { commands: cmds('uz'), language_code: 'uz' }),
+      tg('setMyCommands', { commands: cmds('en'), language_code: 'en' }),
+      tg('setChatMenuButton', { menu_button: { type: 'commands' } }),
+    ]).catch(() => (commandsSet = false)),
+  );
+}
 
 /** Все активные @ники аккаунта: у одного аккаунта Telegram их может быть несколько. */
 async function usernamesOf(tgId: number, known?: string): Promise<string[]> {
@@ -502,11 +541,14 @@ async function handleTelegram(req: Request) {
   const lang = langOf(msg.from?.language_code);
   const t = T[lang];
   const client = db();
-  const shareKeyboard = {
-    keyboard: [[{ text: t.share, request_contact: true }], [{ text: t.verify }]],
+  ensureCommands();
+  // Клавиатура не прячется после нажатия: «Проверить сертификат» всегда под рукой (и на телефоне)
+  const keyboardFor = (withShare: boolean) => ({
+    keyboard: withShare ? [[{ text: t.share, request_contact: true }], [{ text: t.verify }]] : [[{ text: t.verify }]],
     resize_keyboard: true,
-    one_time_keyboard: true,
-  };
+    is_persistent: true,
+  });
+  const shareKeyboard = keyboardFor(true);
 
   // Контакт: подтверждение номера
   if (msg.contact) {
@@ -556,8 +598,30 @@ async function handleTelegram(req: Request) {
     return json({ ok: true });
   }
 
-  // Проверка сертификата подлинности: кнопка или /check — спросить номер; /check <номер> или просто номер — проверить
-  if (VERIFY_TEXTS.has(text) || /^\/(check|verify)(@\w+)?$/i.test(text)) {
+  const known = await client
+    .from('pn_telegram_links')
+    .select('phone_enc')
+    .eq('chat_id', chatId)
+    .not('phone_enc', 'is', null)
+    .order('linked_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const knownPhone = known.data?.phone_enc ? await decrypt(known.data.phone_enc) : null;
+
+  const mainKeyboard = keyboardFor(!knownPhone);
+
+  // Ссылка/QR из сертификата: t.me/peltanera_bot?start=c_<номер> — проверка сразу после «Старт»
+  const deep = text.match(/^\/start\s+c_([A-Za-z0-9]{6,32})$/);
+  if (deep) {
+    const s = serialFrom(deep[1]);
+    if (s) await verifySerial(client, chatId, s, t, lang, mainKeyboard);
+    else await tg('sendMessage', { chat_id: chatId, text: t.verifyTypo, reply_markup: mainKeyboard });
+    return json({ ok: true });
+  }
+
+  // Проверка сертификата подлинности: кнопка, /check или ?start=check — спросить номер;
+  // /check <номер> или просто номер — проверить
+  if (VERIFY_TEXTS.has(text) || /^\/(check|verify)(@\w+)?$/i.test(text) || /^\/start\s+check$/i.test(text)) {
     await tg('sendMessage', {
       chat_id: chatId,
       text: t.verifyAsk,
@@ -568,23 +632,13 @@ async function handleTelegram(req: Request) {
   const checkCmd = text.match(/^\/(?:check|verify)(?:@\w+)?\s+(.+)$/i);
   const serial = serialFrom(checkCmd ? checkCmd[1] : text);
   if (serial) {
-    await verifySerial(client, chatId, serial, t, lang);
+    await verifySerial(client, chatId, serial, t, lang, mainKeyboard);
     return json({ ok: true });
   }
   if (checkCmd) {
-    await tg('sendMessage', { chat_id: chatId, text: t.verifyTypo });
+    await tg('sendMessage', { chat_id: chatId, text: t.verifyTypo, reply_markup: mainKeyboard });
     return json({ ok: true });
   }
-
-  const known = await client
-    .from('pn_telegram_links')
-    .select('phone_enc')
-    .eq('chat_id', chatId)
-    .not('phone_enc', 'is', null)
-    .order('linked_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  const knownPhone = known.data?.phone_enc ? await decrypt(known.data.phone_enc) : null;
 
   // Знакомый клиент написал боту («Старт» и т. п.) — обновляем его Telegram в профиле
   if (knownPhone) await saveTelegram(client, knownPhone, msg.from?.id, msg.from?.username);
@@ -655,8 +709,8 @@ async function handleTelegram(req: Request) {
 
   await tg('sendMessage', {
     chat_id: chatId,
-    text: text.startsWith('/start') ? t.hello : t.hint,
-    reply_markup: shareKeyboard,
+    text: knownPhone ? t.hintKnown : text.startsWith('/start') ? t.hello : t.hint,
+    reply_markup: mainKeyboard,
   });
   return json({ ok: true });
 }
