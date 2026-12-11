@@ -39,12 +39,20 @@
  * сайт повторяет запрос. Новый аккаунт создаётся только при create: true (клиент дал согласие).
  * ?action=setup_menu { token } — один раз: кнопка «Магазин» в меню бота (тот же одноразовый ключ).
  *
+ * Проверка сертификата подлинности: кнопка «🔎 Проверить сертификат», /check или просто номер с
+ * сертификата (например pSRD26n14DNM1Z). Бот спрашивает Google Apps Script (лист «Serial ID»): тот
+ * сверяет контрольный символ (HMAC с ключом, который есть только в свойствах скрипта) и ищет номер.
+ * Ответ — только модель, месяц и год продажи, инициалы владельца, подарок/особый. Лимиты: 10 проверок
+ * в час с чата и 300 в час на всех (pn_serial_checks, Telegram ID только хешем). Если настоящий номер
+ * проверяют из разных чатов — бот советует сверить модель и инициалы (признак скопированного номера).
+ *
  * Секреты (Edge Functions → Secrets):
  *  SEND_SMS_HOOK_SECRET     — из Authentication → Hooks (вид v1,whsec_...)
  *  TELEGRAM_BOT_TOKEN       — от @BotFather
  *  TELEGRAM_WEBHOOK_SECRET  — любая длинная строка (латиница/цифры), та же, что в setWebhook
  *  OTP_DAILY_LIMIT          — необязательно, по умолчанию 300
  *  SITE_URL                 — необязательно, по умолчанию https://peltanera.com
+ *  SERIAL_CHECK_URL         — необязательно: адрес Google Apps Script (по умолчанию тот же, что принимает заказы)
  * SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY Supabase подставляет сам.
  */
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
@@ -177,7 +185,7 @@ type L = 'ru' | 'uz' | 'en';
 const T: Record<L, Record<string, string>> = {
   ru: {
     hello:
-      'Здравствуйте! Это бот входа на сайт Pelta Nera (peltanera.com).\n\nНажмите «Поделиться номером», чтобы подтвердить свой номер телефона. Номер нужен только для входа на сайт.',
+      'Здравствуйте! Это бот входа на сайт Pelta Nera (peltanera.com).\n\nНажмите «Поделиться номером», чтобы подтвердить свой номер телефона. Номер нужен только для входа на сайт.\n\n🔎 Проверить подлинность изделия — кнопка «Проверить сертификат».',
     login:
       '🔐 Вход на сайт peltanera.com\n\nНажмите «Поделиться номером» — мы подтвердим ваш номер, и вы автоматически войдёте на сайт.\n\nЕсли вы сейчас не входите на сайт Pelta Nera — ничего не нажимайте.',
     loginKnown:
@@ -198,12 +206,26 @@ const T: Record<L, Record<string, string>> = {
     checkOk: '✅ Число верное. Теперь нажмите «📱 Поделиться номером».',
     checkFail:
       '❌ Число не совпало — вход отменён.\n\nЕсли ссылку для входа вам прислал другой человек, это была попытка получить доступ к вашему аккаунту. Входите только сами, на сайте peltanera.com.',
+    verify: '🔎 Проверить сертификат',
+    verifyAsk:
+      '🔎 Проверка подлинности\n\nОтправьте номер из строки ID в сертификате Pelta Nera — например: pABC12d15DNM3K.\n\nБольшие и маленькие буквы отличаются: пишите номер точно как в сертификате.',
+    verifyOk: '✅ Подлинное изделие Pelta Nera\n\nНомер: {serial}\nМодель: {model}\nПродано: {date}\nВладелец: {owner}',
+    verifyPresent: '🎁 Подарок',
+    verifySpecial: '✦ Особый экземпляр',
+    verifyOften:
+      '\n\nℹ️ Этот номер уже проверяли с других аккаунтов. Если покупаете изделие с рук — сверьте модель и инициалы владельца с продавцом.',
+    verifyTypo:
+      '⚠️ В номере, похоже, опечатка: контрольный символ не совпадает.\n\nПроверьте каждый знак (большие и маленькие буквы отличаются) и отправьте номер ещё раз.',
+    verifyNotFound:
+      '❌ Такого номера нет в реестре Pelta Nera.\n\nПроверьте номер ещё раз. Если всё верно, а изделие продают как Pelta Nera, напишите нам: @npcceo — поможем разобраться.',
+    verifyLimit: '⏳ Слишком много проверок. Попробуйте через час.',
+    verifyError: 'Не удалось проверить номер. Попробуйте чуть позже.',
     forgot:
       '🗑 Готово: бот удалил ваш номер. Чтобы снова войти на сайт, нажмите «Войти через Telegram» на peltanera.com.',
   },
   uz: {
     hello:
-      'Assalomu alaykum! Bu Pelta Nera (peltanera.com) saytiga kirish boti.\n\nTelefon raqamingizni tasdiqlash uchun «Raqamni ulashish» tugmasini bosing. Raqam faqat saytga kirish uchun kerak.',
+      'Assalomu alaykum! Bu Pelta Nera (peltanera.com) saytiga kirish boti.\n\nTelefon raqamingizni tasdiqlash uchun «Raqamni ulashish» tugmasini bosing. Raqam faqat saytga kirish uchun kerak.\n\n🔎 Buyum haqiqiyligini tekshirish — «Sertifikatni tekshirish» tugmasi.',
     login:
       '🔐 peltanera.com saytiga kirish\n\n«Raqamni ulashish» tugmasini bosing — raqamingiz tasdiqlanadi va saytga avtomatik kirasiz.\n\nAgar hozir Pelta Nera saytiga kirmayotgan bo‘lsangiz — hech narsani bosmang.',
     loginKnown:
@@ -224,12 +246,26 @@ const T: Record<L, Record<string, string>> = {
     checkOk: '✅ Son to‘g‘ri. Endi «📱 Raqamni ulashish» tugmasini bosing.',
     checkFail:
       '❌ Son mos kelmadi — kirish bekor qilindi.\n\nAgar kirish havolasini sizga boshqa odam yuborgan bo‘lsa, bu akkauntingizga kirishga urinish edi. Saytga faqat o‘zingiz, peltanera.com orqali kiring.',
+    verify: '🔎 Sertifikatni tekshirish',
+    verifyAsk:
+      '🔎 Haqiqiylikni tekshirish\n\nPelta Nera sertifikatidagi ID qatoridagi raqamni yuboring — masalan: pABC12d15DNM3K.\n\nKatta va kichik harflar farq qiladi: raqamni sertifikatdagidek aniq yozing.',
+    verifyOk: '✅ Haqiqiy Pelta Nera buyumi\n\nRaqam: {serial}\nModel: {model}\nSotilgan: {date}\nEgasi: {owner}',
+    verifyPresent: '🎁 Sovg‘a',
+    verifySpecial: '✦ Maxsus nusxa',
+    verifyOften:
+      '\n\nℹ️ Bu raqam boshqa akkauntlardan ham tekshirilgan. Buyumni qo‘ldan sotib olayotgan bo‘lsangiz — model va egasining bosh harflarini sotuvchi bilan solishtiring.',
+    verifyTypo:
+      '⚠️ Raqamda xato bo‘lishi mumkin: nazorat belgisi mos kelmadi.\n\nHar bir belgini tekshiring (katta va kichik harflar farq qiladi) va raqamni qayta yuboring.',
+    verifyNotFound:
+      '❌ Bunday raqam Pelta Nera reyestrida yo‘q.\n\nRaqamni qayta tekshiring. Agar hammasi to‘g‘ri bo‘lsa-yu, buyum Pelta Nera sifatida sotilayotgan bo‘lsa, bizga yozing: @npcceo.',
+    verifyLimit: '⏳ Juda ko‘p tekshiruv. Bir soatdan keyin urinib ko‘ring.',
+    verifyError: 'Raqamni tekshirib bo‘lmadi. Birozdan keyin urinib ko‘ring.',
     forgot:
       '🗑 Tayyor: bot raqamingizni o‘chirdi. Saytga qayta kirish uchun peltanera.com saytida «Telegram orqali kirish» tugmasini bosing.',
   },
   en: {
     hello:
-      'Hello! This is the sign-in bot for Pelta Nera (peltanera.com).\n\nTap “Share my number” to confirm your phone number. It is used only to sign in to the website.',
+      'Hello! This is the sign-in bot for Pelta Nera (peltanera.com).\n\nTap “Share my number” to confirm your phone number. It is used only to sign in to the website.\n\n🔎 To check that a piece is authentic, tap “Verify a certificate”.',
     login:
       '🔐 Sign in to peltanera.com\n\nTap “Share my number” — we will confirm your number and sign you in to the website automatically.\n\nIf you are not signing in to Pelta Nera right now, do not tap anything.',
     loginKnown:
@@ -250,12 +286,132 @@ const T: Record<L, Record<string, string>> = {
     checkOk: '✅ Correct number. Now tap “📱 Share my number”.',
     checkFail:
       '❌ The number did not match — sign-in cancelled.\n\nIf another person sent you this sign-in link, it was an attempt to access your account. Only sign in yourself, on peltanera.com.',
+    verify: '🔎 Verify a certificate',
+    verifyAsk:
+      '🔎 Authenticity check\n\nSend the number from the ID line of your Pelta Nera certificate — for example: pABC12d15DNM3K.\n\nUpper- and lowercase letters differ, so type it exactly as on the certificate.',
+    verifyOk: '✅ Authentic Pelta Nera piece\n\nNumber: {serial}\nModel: {model}\nSold: {date}\nOwner: {owner}',
+    verifyPresent: '🎁 Gift',
+    verifySpecial: '✦ Special edition',
+    verifyOften:
+      '\n\nℹ️ This number has already been checked from other accounts. If you are buying second-hand, compare the model and the owner’s initials with the seller.',
+    verifyTypo:
+      '⚠️ The number seems to contain a typo: the check character does not match.\n\nCheck every character (upper- and lowercase differ) and send it again.',
+    verifyNotFound:
+      '❌ This number is not in the Pelta Nera register.\n\nPlease check it again. If it is correct and the item is sold as Pelta Nera, write to us: @npcceo.',
+    verifyLimit: '⏳ Too many checks. Please try again in an hour.',
+    verifyError: 'Could not check the number. Please try again a little later.',
     forgot:
       '🗑 Done: the bot has deleted your number. To sign in again, tap “Sign in with Telegram” on peltanera.com.',
   },
 };
 const langOf = (code?: string): L => (code?.startsWith('uz') ? 'uz' : code?.startsWith('ru') ? 'ru' : 'en');
 const ENTER_TEXTS = new Set(Object.values(T).map((t) => t.enter));
+const VERIFY_TEXTS = new Set(Object.values(T).map((t) => t.verify));
+
+// ---------- Проверка сертификата подлинности ----------
+const SERIAL_CHECK_URL = () =>
+  env('SERIAL_CHECK_URL') ||
+  'https://script.google.com/macros/s/AKfycbwcTc8QsfEVx3440DozhVa7sbB5ZZRbgRN2iI2BMxCRuihZS72EZQCXfd1C_eZd7Nm7Jw/exec';
+const SERIAL_PER_CHAT_HOUR = 10;
+const SERIAL_ALL_HOUR = 300;
+const MONTHS: Record<L, string[]> = {
+  ru: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
+  uz: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+
+/**
+ * Номер с сертификата: латиница и цифры, 8–32 знака, есть и буквы, и цифры. Пробелы и «PN —» из
+ * сертификата убираем (только заглавные PN с пробелом или тире: «pN…» — это флаг и имя владельца).
+ */
+function serialFrom(text: string): string | null {
+  const s = text.replace(/^PN(?:\s*[—–-]\s*|\s+)/, '').replace(/\s+/g, '');
+  return /^[A-Za-z0-9]{8,32}$/.test(s) && /[A-Za-z]/.test(s) && /\d/.test(s) ? s : null;
+}
+
+type SerialReply = {
+  status?: string;
+  result?: string;
+  model?: string;
+  month?: number | null;
+  year?: number | null;
+  owner?: string;
+  present?: boolean;
+  special?: boolean;
+};
+
+async function verifySerial(client: Client, chatId: number, serial: string, t: Record<string, string>, lang: L) {
+  // Telegram ID не храним: только HMAC с ключом бота (по нему нельзя узнать чат)
+  const tag = await hmacHex(`pelta-serial:${env('TELEGRAM_BOT_TOKEN')}`, String(chatId));
+  const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
+  const [mine, all] = await Promise.all([
+    client.from('pn_serial_checks').select('id', { count: 'exact', head: true }).eq('chat_tag', tag).gte('at', hourAgo),
+    client.from('pn_serial_checks').select('id', { count: 'exact', head: true }).gte('at', hourAgo),
+  ]);
+  if ((mine.count ?? 0) >= SERIAL_PER_CHAT_HOUR || (all.count ?? 0) >= SERIAL_ALL_HOUR) {
+    if ((mine.count ?? 0) === SERIAL_PER_CHAT_HOUR) secLog('serial_rate_limited', { chat: tagOf(tag) });
+    await tg('sendMessage', { chat_id: chatId, text: t.verifyLimit });
+    return;
+  }
+
+  let res: SerialReply | null = null;
+  try {
+    const r = await fetch(SERIAL_CHECK_URL(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'serial_check', serial }),
+      signal: AbortSignal.timeout(12000),
+    });
+    res = (await r.json()) as SerialReply;
+  } catch {
+    res = null;
+  }
+  const known = ['found', 'not_found', 'typo', 'invalid', 'rate'];
+  const result = res?.status === 'ok' && res.result && known.includes(res.result) ? res.result : 'error';
+  await client.from('pn_serial_checks').insert({ chat_tag: tag, serial: serial.slice(0, 40), result });
+  // Журнал хранится не дольше года
+  background(
+    (async () => {
+      await client.from('pn_serial_checks').delete().lt('at', new Date(Date.now() - 365 * 86400 * 1000).toISOString());
+    })(),
+  );
+
+  if (result === 'found' && res) {
+    // Тот же настоящий номер проверяли из других чатов за 90 дней — возможна копия номера на подделке
+    const { data } = await client
+      .from('pn_serial_checks')
+      .select('chat_tag')
+      .eq('serial', serial)
+      .eq('result', 'found')
+      .gte('at', new Date(Date.now() - 90 * 86400 * 1000).toISOString())
+      .limit(500);
+    const others = new Set((data ?? []).map((row: { chat_tag: string }) => row.chat_tag));
+    others.delete(tag);
+    const date = res.month && res.year ? `${MONTHS[lang][res.month - 1] ?? ''} ${res.year}`.trim() : '—';
+    const owner = String(res.owner || '').split('').join('·') || '—';
+    const marks = [res.present ? t.verifyPresent : '', res.special ? t.verifySpecial : ''].filter(Boolean).join(' · ');
+    let text = t.verifyOk
+      .replace('{serial}', serial)
+      .replace('{model}', String(res.model || '—').slice(0, 40))
+      .replace('{date}', date)
+      .replace('{owner}', owner);
+    if (marks) text += `\n${marks}`;
+    if (others.size >= 2) {
+      text += t.verifyOften;
+      secLog('serial_checked_often', { serial: tagOf(await sha256(serial)), chats: others.size + 1 });
+    }
+    await tg('sendMessage', { chat_id: chatId, text });
+    return;
+  }
+  const key: Record<string, string> = {
+    not_found: 'verifyNotFound',
+    typo: 'verifyTypo',
+    invalid: 'verifyTypo',
+    rate: 'verifyLimit',
+    error: 'verifyError',
+  };
+  await tg('sendMessage', { chat_id: chatId, text: t[key[result]] });
+}
 
 type Client = ReturnType<typeof db>;
 
@@ -343,10 +499,11 @@ async function handleTelegram(req: Request) {
   if (!msg?.chat?.id || msg.chat.type !== 'private') return json({ ok: true });
 
   const chatId = msg.chat.id as number;
-  const t = T[langOf(msg.from?.language_code)];
+  const lang = langOf(msg.from?.language_code);
+  const t = T[lang];
   const client = db();
   const shareKeyboard = {
-    keyboard: [[{ text: t.share, request_contact: true }]],
+    keyboard: [[{ text: t.share, request_contact: true }], [{ text: t.verify }]],
     resize_keyboard: true,
     one_time_keyboard: true,
   };
@@ -396,6 +553,26 @@ async function handleTelegram(req: Request) {
     await client.from('pn_telegram_links').delete().eq('chat_id', chatId);
     await client.from('pn_login_requests').delete().eq('chat_id', chatId);
     await tg('sendMessage', { chat_id: chatId, text: t.forgot, reply_markup: { remove_keyboard: true } });
+    return json({ ok: true });
+  }
+
+  // Проверка сертификата подлинности: кнопка или /check — спросить номер; /check <номер> или просто номер — проверить
+  if (VERIFY_TEXTS.has(text) || /^\/(check|verify)(@\w+)?$/i.test(text)) {
+    await tg('sendMessage', {
+      chat_id: chatId,
+      text: t.verifyAsk,
+      reply_markup: { force_reply: true, input_field_placeholder: 'ID' },
+    });
+    return json({ ok: true });
+  }
+  const checkCmd = text.match(/^\/(?:check|verify)(?:@\w+)?\s+(.+)$/i);
+  const serial = serialFrom(checkCmd ? checkCmd[1] : text);
+  if (serial) {
+    await verifySerial(client, chatId, serial, t, lang);
+    return json({ ok: true });
+  }
+  if (checkCmd) {
+    await tg('sendMessage', { chat_id: chatId, text: t.verifyTypo });
     return json({ ok: true });
   }
 

@@ -541,6 +541,9 @@ function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
 
+    // Проверка сертификата из Telegram-бота (без входа: отвечает только «есть / нет» и минимум данных)
+    if (data.action === "serial_check") return handleSerialCheck_(data.serial);
+
     // Событие о клиенте или подписчике от Supabase
     if (data.event_id) return handleUserEvent_(data.event_id);
 
@@ -710,8 +713,9 @@ function doPost(e) {
  * Порядок частей F E B C D A, без разделителей:
  *   флаги (p, s, ps или ничего) + владелец (только согласные, не больше 3) + день (2 цифры) + буква месяца + номер года
  *   + сезон (1 зима янв–фев, 2 весна, 3 лето, 4 осень, 5 зима декабрь) + изделие (только согласные) + id.
- *   Примеры: Sardor, 26.11.2026, сезон 4, Denime, id 1 → SRD26n14DNM1;
- *   то же с Option «Present Special» → psSRD26n14DNM1
+ *   + контрольный знак (1 символ, HMAC с секретом PN_SERIAL_KEY из Script Properties — подделать или
+ *   угадать номер нельзя, опечатка видна сразу).
+ *   Пример: Sardor, 26.11.2026, сезон 4, Denime, id 1, Present → pSRD26n14DNM1Z
  * @customfunction
  */
 function PN_SERIAL(rows, months, years) {
@@ -730,7 +734,8 @@ function PN_SERIAL(rows, months, years) {
     var y = Utilities.formatDate(date, tz, 'yyyy');
     var s = Number(season) || (m <= 2 ? 1 : m <= 5 ? 2 : m <= 8 ? 3 : m <= 11 ? 4 : 5);
     var datePart = Utilities.formatDate(date, tz, 'dd') + (monthLetter[m - 1] || '') + (yearNo[y] || String(Number(y) - 2025));
-    return [flags + pnConsonants_(owner).slice(0, 3) + datePart + s + pnConsonants_(product) + String(id === '' ? '' : id)];
+    var base = flags + pnConsonants_(owner).slice(0, 3) + datePart + s + pnConsonants_(product) + String(id === '' ? '' : id);
+    return [base + pnCheckChar_(base)];
   });
 }
 
@@ -746,4 +751,84 @@ function pnLatin_(s) {
     'Ш':'SH','Щ':'SH','Ъ':'','Ы':'I','Ь':'','Э':'E','Ю':'YU','Я':'YA' };
   return String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[Ѐ-ӿ]/g, function (c) { return map[c] !== undefined ? map[c] : ''; });
+}
+
+// Секрет для контрольного знака. Создаётся один раз и хранится только в Script Properties.
+// Если его сменить — все выданные номера перестанут проходить проверку.
+function pnSerialKey_() {
+  var props = PropertiesService.getScriptProperties();
+  var k = props.getProperty('PN_SERIAL_KEY');
+  if (k) return k;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    k = props.getProperty('PN_SERIAL_KEY');
+    if (!k) {
+      k = Utilities.getUuid() + Utilities.getUuid();
+      props.setProperty('PN_SERIAL_KEY', k);
+    }
+    return k;
+  } finally { lock.releaseLock(); }
+}
+
+// Контрольный знак: HMAC-SHA256(номер) → 1 символ из алфавита без похожих знаков (нет 0/O, 1/I)
+function pnCheckChar_(base) {
+  var abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  var sig = Utilities.computeHmacSha256Signature(String(base), pnSerialKey_());
+  return abc.charAt(sig[0] & 31);
+}
+
+// Официальные названия моделей по согласным (как в номере)
+var PN_MODELS = {
+  DNM: 'Denimé', VNTG: 'Venitagé', PNTR: 'Pinturá', CCNT: 'Accentó',
+  TFFN: 'Tiffaniá', PRNCP: 'Principá', TRVD: 'Atrevidó', NDG: 'Indigó'
+};
+
+/**
+ * Проверка сертификата (запрос от функции send-sms-telegram).
+ * Ответ: found (модель, месяц и год покупки, согласные имени владельца, флаги) | not_found | typo | invalid | rate.
+ * Имя владельца целиком, id заказа и телефон не отдаются.
+ */
+function handleSerialCheck_(serial) {
+  serial = String(serial || '').replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9]{6,32}$/.test(serial)) return reply_({ status: 'invalid' });
+
+  // Общий лимит на все проверки: 300 в час
+  var cache = CacheService.getScriptCache();
+  var hourKey = 'serial_checks_' + Math.floor(Date.now() / 3600000);
+  var n = Number(cache.get(hourKey) || 0) + 1;
+  cache.put(hourKey, String(n), 3700);
+  if (n > 300) return reply_({ status: 'rate' });
+
+  // Контрольный знак: регистр флагов p/s важен, остальное — заглавными
+  var m = serial.match(/^([pPsS]{0,2})(.+)(.)$/);
+  var flags = m[1].toLowerCase(), body = m[2].toUpperCase(), check = m[3].toUpperCase();
+  if (pnCheckChar_(flags + body) !== check) return reply_({ status: 'typo' });
+  var wanted = flags + body + check;
+
+  var sh = SpreadsheetApp.getActive().getSheetByName('Serial ID');
+  if (!sh) return reply_({ status: 'error' });
+  var values = sh.getDataRange().getValues();
+  var head = values[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  var col = function (name) { return head.indexOf(name); };
+  var cSerial = col('serial id'), cDate = col('date sold'), cProduct = col('product name'),
+      cOwner = col('owners name'), cOption = col('option');
+  if (cSerial < 0) return reply_({ status: 'error' });
+
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][cSerial]).trim() !== wanted) continue;
+    var r = values[i], date = r[cDate], product = String(r[cProduct] || '');
+    var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+    var note = String(cOption >= 0 ? r[cOption] : '').toLowerCase();
+    return reply_({
+      status: 'found',
+      model: PN_MODELS[pnConsonants_(product)] || product,
+      month: date instanceof Date ? Number(Utilities.formatDate(date, tz, 'M')) : null,
+      year: date instanceof Date ? Number(Utilities.formatDate(date, tz, 'yyyy')) : null,
+      owner: pnConsonants_(String(r[cOwner] || '')).slice(0, 3),
+      present: /present|podarok|подарок|sovg|gift/.test(note),
+      special: /special|спец|особ|maxsus|правк/.test(note)
+    });
+  }
+  return reply_({ status: 'not_found' });
 }
