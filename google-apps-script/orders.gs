@@ -832,3 +832,41 @@ function handleSerialCheck_(serial) {
   }
   return reply_({ status: 'not_found' });
 }
+
+// ====================
+// РЕЗЕРВНАЯ КОПИЯ — раз в день PDF всей таблицы в Telegram.
+// Файл нигде не сохраняется: он создаётся в памяти и сразу уходит в чат CHAT_ID
+// (другой чат — Script Properties → BACKUP_CHAT_ID). Токен бота в лог не пишется.
+// Включить: один раз запустить pnBackupInstall в редакторе (каждый день в 23:00 по Ташкенту).
+// ====================
+function pnBackupInstall() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'pnDailyBackup') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('pnDailyBackup').timeBased().everyDays(1).atHour(23).inTimezone('Asia/Tashkent').create();
+  pnDailyBackup();
+}
+
+function pnDailyBackup() {
+  var ss = SpreadsheetApp.getActive();
+  var stamp = Utilities.formatDate(new Date(), 'Asia/Tashkent', 'yyyy-MM-dd HH:mm');
+  var chat = PropertiesService.getScriptProperties().getProperty('BACKUP_CHAT_ID') || CHAT_ID;
+  var url = 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/export?format=pdf'
+    + '&size=A4&portrait=false&fitw=true&gridlines=true&sheetnames=true&printtitle=true&pagenum=CENTER&fzr=true'
+    + '&top_margin=0.4&bottom_margin=0.4&left_margin=0.3&right_margin=0.3';
+  var res;
+  for (var i = 0; i < 3; i++) {
+    res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) break;
+    Utilities.sleep(5000 * (i + 1));
+  }
+  if (res.getResponseCode() !== 200) throw new Error('Не удалось сделать PDF: ' + res.getResponseCode());
+  var pdf = res.getBlob().setName('PeltaNera ' + stamp.replace(/[ :]/g, '-') + '.pdf');
+  var tg = UrlFetchApp.fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendDocument', {
+    method: 'post',
+    payload: { chat_id: String(chat), caption: 'Резервная копия таблицы · ' + stamp, document: pdf },
+    muteHttpExceptions: true
+  });
+  if (tg.getResponseCode() !== 200) throw new Error('Telegram не принял файл: ' + tg.getResponseCode());
+}
+// DriveApp.getFileById — упоминание нужно, чтобы скрипт получил доступ на выгрузку PDF
