@@ -250,10 +250,10 @@ function FooterNav() {
   const { categories } = useCatalog();
   const col = (title: string, links: { label: string; to: string; external?: boolean }[]) => (
     <div>
-      <h3 className="font-display uppercase text-[15px] lg:text-[13px] leading-none mb-2 lg:mb-4 text-paper">{title}</h3>
+      <h3 className="font-display uppercase text-[15px] lg:text-[13px] leading-none mb-1.5 lg:mb-4 text-paper">{title}</h3>
       <ul className="lg:space-y-[7px] font-display uppercase text-[14px] lg:text-[11.5px] leading-tight text-mist">
         {links.map((l) => (
-          <li key={l.label} className="pl-4 lg:pl-1 py-[9px] lg:py-0">
+          <li key={l.label} className="pl-4 lg:pl-1 py-[5px] lg:py-0">
             {/* Стрелка внутри ссылки: при наведении на текст или стрелку светлеют оба */}
             <a
               href={l.to}
@@ -272,7 +272,7 @@ function FooterNav() {
     </div>
   );
   return (
-    <nav aria-label={t('nav.menu')} className="flex flex-col gap-8 lg:grid lg:grid-cols-4 lg:gap-10 xl:gap-16 pt-1">
+    <nav aria-label={t('nav.menu')} className="flex flex-col gap-5 lg:grid lg:grid-cols-4 lg:gap-10 xl:gap-16 pt-1">
       {col(t('menu.collection'), [
         { label: t('cat.all'), to: href.category('all') },
         ...categories.map((c) => ({ label: t(`cat.${c}`), to: href.category(c) })),
@@ -310,7 +310,7 @@ export function Footer() {
 
   return (
     <footer className="bg-navy text-mist border-t-[3px] border-burgundy">
-      <div className="flex flex-col-reverse lg:flex-row lg:justify-between gap-12 lg:gap-10 px-4 sm:px-5 pt-8 lg:pt-6 pb-10 lg:pb-9">
+      <div className="flex flex-col-reverse lg:flex-row lg:justify-between gap-7 lg:gap-10 px-4 sm:px-5 pt-6 pb-6 lg:pb-9">
         <FooterNav />
         <div className="w-full sm:w-[400px] shrink-0">
           <Newsletter />
@@ -318,7 +318,7 @@ export function Footer() {
       </div>
       <div className="px-4 sm:px-5 pb-safe">
         {/* Телефон: как у Maison Margiela — ©, ссылки через запятую с подчёркиванием, реквизиты строками */}
-        <div className="lg:hidden border-t border-mist/25 pt-6 pb-10 space-y-5 font-sans text-[13px] leading-[1.7] text-mist">
+        <div className="lg:hidden border-t border-mist/25 pt-4 pb-7 space-y-3 font-sans text-[12.5px] leading-[1.6] text-mist">
           <p>
             © {year} Pelta Nera. {t('footer.rights')}
           </p>
