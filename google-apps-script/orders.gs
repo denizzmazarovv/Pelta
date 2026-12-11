@@ -702,13 +702,16 @@ function doPost(e) {
 // SERIAL ID — лист «Serial ID»
 // ====================
 /**
- * Серийный номер изделия Pelta Nera. В ячейку G2 листа «Serial ID»: =PN_SERIAL(A2:E; O4:P15; M5:N15)
- * Колонки: A — id, B — дата продажи, C — сезон (можно не заполнять), D — изделие, E — имя владельца.
- * O4:P15 — буквы месяцев (январь J … декабрь d), M5:N15 — номера годов (2026 = 1 …).
- * Порядок частей E B C D A, без разделителей:
- *   владелец (только согласные, не больше 3) + день (2 цифры) + буква месяца + номер года
+ * Серийный номер изделия Pelta Nera. В ячейку G2 листа «Serial ID»: =PN_SERIAL(A2:F; Q4:R15; O5:P15)
+ * Колонки: A — id, B — дата продажи, C — сезон (можно не заполнять), D — изделие, E — имя владельца,
+ * F — Option: Present (подарок) → флаг p, Special (особый, есть правки) → флаг s, оба → ps (сначала p).
+ *   Флаги маленькими буквами, чтобы не сливались с согласными владельца (pSRD… — а не PSRD…).
+ * Q4:R15 — буквы месяцев, O5:P15 — номера годов (если справочник на листе переедет — поправьте диапазоны в формуле).
+ * Порядок частей F E B C D A, без разделителей:
+ *   флаги (p, s, ps или ничего) + владелец (только согласные, не больше 3) + день (2 цифры) + буква месяца + номер года
  *   + сезон (1 зима янв–фев, 2 весна, 3 лето, 4 осень, 5 зима декабрь) + изделие (только согласные) + id.
- *   Пример: Sardor, 26.11.2026, сезон 4, Denime, id 1 → SRD26n14DNM1
+ *   Примеры: Sardor, 26.11.2026, сезон 4, Denime, id 1 → SRD26n14DNM1;
+ *   то же с Option «Present Special» → psSRD26n14DNM1
  * @customfunction
  */
 function PN_SERIAL(rows, months, years) {
@@ -719,12 +722,15 @@ function PN_SERIAL(rows, months, years) {
   (years || []).forEach(function (r) { if (r[0]) yearNo[String(r[0]).trim()] = String(r[1]).trim(); });
   return rows.map(function (r) {
     var id = r[0], date = r[1], season = r[2], product = String(r[3] || '').trim(), owner = String(r[4] || '').trim();
+    var note = String(r[5] || '').toLowerCase();
+    // Флаги в самом начале: сначала p (подарок), потом s (особый)
+    var flags = (/present|podarok|подарок|sovg|gift/.test(note) ? 'p' : '') + (/special|спец|особ|maxsus|правк/.test(note) ? 's' : '');
     if (!product || !owner || !(date instanceof Date)) return [''];
     var m = Number(Utilities.formatDate(date, tz, 'M'));
     var y = Utilities.formatDate(date, tz, 'yyyy');
     var s = Number(season) || (m <= 2 ? 1 : m <= 5 ? 2 : m <= 8 ? 3 : m <= 11 ? 4 : 5);
     var datePart = Utilities.formatDate(date, tz, 'dd') + (monthLetter[m - 1] || '') + (yearNo[y] || String(Number(y) - 2025));
-    return [pnConsonants_(owner).slice(0, 3) + datePart + s + pnConsonants_(product) + String(id === '' ? '' : id)];
+    return [flags + pnConsonants_(owner).slice(0, 3) + datePart + s + pnConsonants_(product) + String(id === '' ? '' : id)];
   });
 }
 
