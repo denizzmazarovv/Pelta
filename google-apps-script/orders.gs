@@ -835,9 +835,11 @@ function handleSerialCheck_(serial) {
 
 // ====================
 // РЕЗЕРВНАЯ КОПИЯ — раз в день PDF всей таблицы в Telegram.
-// Файл нигде не сохраняется: он создаётся в памяти и сразу уходит в чат CHAT_ID
+// Файл нигде не сохраняется: он собирается в памяти и сразу уходит в чат CHAT_ID
 // (другой чат — Script Properties → BACKUP_CHAT_ID). Токен бота в лог не пишется.
 // Включить: один раз запустить pnBackupInstall в редакторе (каждый день в 23:00 по Ташкенту).
+// Отчёт: обложка с оглавлением, каждый лист с новой страницы, только колонки с заголовками
+// (справочники сбоку листа не попадают). Если отчёт не собрался — уходит обычная выгрузка таблицы.
 // ====================
 function pnBackupInstall() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
@@ -848,9 +850,149 @@ function pnBackupInstall() {
 }
 
 function pnDailyBackup() {
-  var ss = SpreadsheetApp.getActive();
-  var stamp = Utilities.formatDate(new Date(), 'Asia/Tashkent', 'yyyy-MM-dd HH:mm');
+  var now = new Date();
+  var day = Utilities.formatDate(now, 'Asia/Tashkent', 'yyyy-MM-dd');
+  var stamp = Utilities.formatDate(now, 'Asia/Tashkent', 'dd.MM.yyyy HH:mm');
   var chat = PropertiesService.getScriptProperties().getProperty('BACKUP_CHAT_ID') || CHAT_ID;
+  var pdf, summary = '';
+  try {
+    var rep = pnBackupReport_(stamp);
+    pdf = rep.pdf;
+    summary = rep.summary;
+  } catch (err) {
+    console.warn('Отчёт не собрался, отправляю обычную выгрузку: ' + err.message);
+    pdf = pnBackupExport_();
+  }
+  pdf.setName('PeltaNera ' + day + '.pdf');
+  var caption = 'Pelta Nera · резервная копия · ' + stamp + (summary ? '\n' + summary : '');
+  var tg = UrlFetchApp.fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendDocument', {
+    method: 'post',
+    payload: { chat_id: String(chat), caption: caption, document: pdf },
+    muteHttpExceptions: true
+  });
+  if (tg.getResponseCode() !== 200) throw new Error('Telegram не принял файл: ' + tg.getResponseCode());
+}
+
+// Красивый отчёт: HTML → PDF в памяти
+function pnBackupReport_(stamp) {
+  var ss = SpreadsheetApp.getActive();
+  var esc = function (s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+  var sections = [], toc = [], counts = [];
+  ss.getSheets().forEach(function (sh) {
+    if (sh.isSheetHidden()) return;
+    var vals = sh.getDataRange().getDisplayValues();
+    if (!vals.length) return;
+    // Колонки — только подряд идущие заголовки первой строки (справочники справа не берём)
+    var head = vals[0], n = 0;
+    while (n < head.length && String(head[n]).trim() !== '') n++;
+    if (!n) return;
+    var rows = vals.slice(1).map(function (r) { return r.slice(0, n); })
+      .filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+    var raw = sh.getName().replace(/\s*PeltaNera\s*$/i, '').trim() || sh.getName();
+    var title = PN_BACKUP_TITLES[raw.toLowerCase()] || raw;
+    var id = 's' + sections.length;
+    toc.push('<tr><td class="toc-name">' + esc(title) + '</td><td class="toc-n">' + rows.length + '</td></tr>');
+    counts.push(title + ' ' + rows.length);
+
+    // Ширина колонок — по длине содержимого (с ограничением), чтобы длинный текст не сжимал остальное
+    var w = head.slice(0, n).map(function (h, c) {
+      var m = String(h).trim().length + 3;
+      rows.forEach(function (r) { m = Math.max(m, Math.min(String(r[c]).length + 1, 34)); });
+      if (String(h).trim().toLowerCase() === 'статус') m += 4;
+      return Math.max(m, 8);
+    });
+    var sum = w.reduce(function (a, b) { return a + b; }, 0);
+    var cols = w.map(function (x) { return '<col style="width:' + (100 * x / sum).toFixed(1) + '%">'; }).join('');
+    var statusCol = head.slice(0, n).map(function (h) { return String(h).trim().toLowerCase(); }).indexOf('статус');
+
+    var body = rows.length ? rows.map(function (r, i) {
+      return '<tr' + (i % 2 ? ' class="alt"' : '') + '>' + r.map(function (c, j) {
+        var v = String(c).trim();
+        var num = /^-?\d[\d\s\u00a0]*([.,]\d+)?%?$/.test(v) && v.length < 14;
+        var cell = esc(v);
+        if (j === statusCol && v) cell = '<span class="tag tag-' + pnBackupTag_(v) + '">' + cell + '</span>';
+        return '<td' + (num ? ' class="num"' : '') + '>' + cell + '</td>';
+      }).join('') + '</tr>';
+    }).join('') : '<tr><td class="empty" colspan="' + n + '">Пока пусто</td></tr>';
+
+    sections.push(
+      '<section id="' + id + '">' +
+        '<div class="sec-head"><span class="sec-title">' + esc(title) + '</span>' +
+        '<span class="sec-meta">' + rows.length + ' ' + pnBackupWord_(rows.length) + ' · ' + esc(stamp) + '</span></div>' +
+        '<table><colgroup>' + cols + '</colgroup><thead><tr>' +
+          head.slice(0, n).map(function (h) { return '<th>' + esc(String(h).trim()) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' + body + '</tbody></table>' +
+      '</section>'
+    );
+  });
+
+  var css =
+    '@page{size:A4 landscape;margin:12mm 10mm}' +
+    'body{font-family:Arial,Helvetica,sans-serif;color:#1A2540;font-size:8pt;margin:0}' +
+    '.cover{padding:16mm 14mm 0}' +
+    '.brand{font-size:30pt;letter-spacing:6pt;font-weight:bold;margin:0}' +
+    '.sub{font-size:11pt;letter-spacing:2pt;text-transform:uppercase;color:#6B7390;margin:6pt 0 0}' +
+    '.line{border-top:1.5pt solid #1A2540;width:60mm;margin:14pt 0 16pt}' +
+    '.date{font-size:12pt;margin:0 0 18pt}' +
+    '.toc{border-collapse:collapse;width:110mm}' +
+    '.toc td{padding:5pt 0;border-bottom:0.5pt solid #D5D9E3;font-size:10.5pt}' +
+    '.toc-n{text-align:right;color:#6B7390}' +
+    '.note{margin-top:22pt;font-size:8pt;color:#8A90A6;max-width:150mm;line-height:1.5}' +
+    'section{page-break-before:always}' +
+    '.sec-head{border-bottom:1.5pt solid #1A2540;padding-bottom:4pt;margin-bottom:6pt}' +
+    '.sec-title{font-size:15pt;font-weight:bold;letter-spacing:1pt}' +
+    '.sec-meta{float:right;font-size:8.5pt;color:#6B7390;padding-top:6pt}' +
+    'table{border-collapse:collapse;width:100%;table-layout:fixed}' +
+    'thead{display:table-header-group}' +
+    'th{background:#1A2540;color:#fff;font-weight:bold;text-align:left;padding:4pt 4pt;font-size:7.5pt;' +
+      'border-right:0.5pt solid #34405E;word-wrap:break-word}' +
+    'td{padding:3.5pt 4pt;border-bottom:0.5pt solid #E1E4EC;vertical-align:top;word-wrap:break-word;line-height:1.35}' +
+    'tr{page-break-inside:avoid}' +
+    'tr.alt td{background:#F5F6F9}' +
+    'td.num{text-align:right;white-space:nowrap}' +
+    'td.empty{color:#8A90A6;text-align:center;padding:12pt}' +
+    '.tag{padding:1pt 4pt;border-radius:3pt;font-size:7pt;white-space:nowrap}' +
+    '.tag-new{background:#E4E9F7;color:#1A2540}.tag-ok{background:#E2F2E7;color:#1E5C34}' +
+    '.tag-go{background:#FFF1D6;color:#7A4B00}.tag-done{background:#1A2540;color:#fff}' +
+    '.tag-no{background:#F8E1E1;color:#8A1F1F}.tag-x{background:#EEE;color:#444}';
+
+  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + css + '</style></head><body>' +
+    '<div class="cover"><p class="brand">PELTA NERA</p><p class="sub">Резервная копия данных</p>' +
+    '<div class="line"></div><p class="date">' + esc(stamp) + ' · Ташкент</p>' +
+    '<table class="toc">' + toc.join('') + '</table>' +
+    '<p class="note">Конфиденциально: в файле телефоны и данные клиентов. Не пересылайте его. ' +
+    'Копия собрана автоматически из таблицы «' + esc(ss.getName()) + '» и нигде не хранится.</p></div>' +
+    sections.join('') + '</body></html>';
+
+  var pdf = Utilities.newBlob(html, MimeType.HTML, 'backup.html').getAs(MimeType.PDF);
+  return { pdf: pdf, summary: counts.join(' · ') };
+}
+
+var PN_BACKUP_TITLES = { orders: 'Заказы', messages: 'Сообщения', roles: 'Роли', users: 'Клиенты',
+  newsletter: 'Рассылка', 'serial id': 'Сертификаты (Serial ID)' };
+
+function pnBackupTag_(v) {
+  v = v.toLowerCase();
+  if (/нов/.test(v)) return 'new';
+  if (/подтв/.test(v)) return 'ok';
+  if (/отправ/.test(v)) return 'go';
+  if (/выполн/.test(v)) return 'done';
+  if (/отмен/.test(v)) return 'no';
+  return 'x';
+}
+
+function pnBackupWord_(n) {
+  var a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return 'запись';
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'записи';
+  return 'записей';
+}
+
+// Запасной вариант: обычная выгрузка таблицы в PDF
+function pnBackupExport_() {
+  var ss = SpreadsheetApp.getActive();
   var url = 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/export?format=pdf'
     + '&size=A4&portrait=false&fitw=true&gridlines=true&sheetnames=true&printtitle=true&pagenum=CENTER&fzr=true'
     + '&top_margin=0.4&bottom_margin=0.4&left_margin=0.3&right_margin=0.3';
@@ -861,12 +1003,6 @@ function pnDailyBackup() {
     Utilities.sleep(5000 * (i + 1));
   }
   if (res.getResponseCode() !== 200) throw new Error('Не удалось сделать PDF: ' + res.getResponseCode());
-  var pdf = res.getBlob().setName('PeltaNera ' + stamp.replace(/[ :]/g, '-') + '.pdf');
-  var tg = UrlFetchApp.fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendDocument', {
-    method: 'post',
-    payload: { chat_id: String(chat), caption: 'Резервная копия таблицы · ' + stamp, document: pdf },
-    muteHttpExceptions: true
-  });
-  if (tg.getResponseCode() !== 200) throw new Error('Telegram не принял файл: ' + tg.getResponseCode());
+  return res.getBlob();
 }
 // DriveApp.getFileById — упоминание нужно, чтобы скрипт получил доступ на выгрузку PDF
