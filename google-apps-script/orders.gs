@@ -702,29 +702,35 @@ function doPost(e) {
 // SERIAL ID — лист «Serial ID»
 // ====================
 /**
- * Серийный номер изделия Pelta Nera. В ячейку G2 листа «Serial ID»: =PN_SERIAL(B2:E)
- * Колонки: B — дата продажи, C — сезон (можно не заполнять), D — изделие, E — имя владельца.
- * Формат: МОДЕЛЬ-ДДММГГ-СЕЗОН-НОМЕР-ВЛАДЕЛЕЦ, например DEN-261126-4-001-SRD:
- *   DEN — первые 3 буквы модели (Denimé), 261126 — 26.11.2026,
- *   4 — сезон (1 зима янв–фев, 2 весна, 3 лето, 4 осень, 5 зима декабрь),
- *   001 — порядковый номер экземпляра этой модели (тираж), SRD — имя владельца (Sardor) латиницей без гласных.
- * Номер экземпляра считается по порядку строк, поэтому старые строки не удалять и не переставлять.
+ * Серийный номер изделия Pelta Nera. В ячейку G2 листа «Serial ID»: =PN_SERIAL(A2:E; O4:P15; M5:N15)
+ * Колонки: A — id, B — дата продажи, C — сезон (можно не заполнять), D — изделие, E — имя владельца.
+ * O4:P15 — буквы месяцев (январь J … декабрь d), M5:N15 — номера годов (2026 = 1 …).
+ * Порядок частей E B C D A, без разделителей:
+ *   владелец (только согласные, не больше 3) + день (2 цифры) + буква месяца + номер года
+ *   + сезон (1 зима янв–фев, 2 весна, 3 лето, 4 осень, 5 зима декабрь) + изделие (только согласные) + id.
+ *   Пример: Sardor, 26.11.2026, сезон 4, Denime, id 1 → SRD26n14DNM1
  * @customfunction
  */
-function PN_SERIAL(rows) {
+function PN_SERIAL(rows, months, years) {
   if (!Array.isArray(rows)) rows = [[rows]];
   var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
-  var count = {};
+  var monthLetter = (months || []).map(function (r) { return String(r[r.length - 1] || '').trim(); });
+  var yearNo = {};
+  (years || []).forEach(function (r) { if (r[0]) yearNo[String(r[0]).trim()] = String(r[1]).trim(); });
   return rows.map(function (r) {
-    var date = r[0], season = r[1], product = String(r[2] || '').trim(), owner = String(r[3] || '').trim();
+    var id = r[0], date = r[1], season = r[2], product = String(r[3] || '').trim(), owner = String(r[4] || '').trim();
     if (!product || !owner || !(date instanceof Date)) return [''];
-    var model = pnLatin_(product).replace(/[^A-Z]/g, '').slice(0, 3);
-    count[model] = (count[model] || 0) + 1;
     var m = Number(Utilities.formatDate(date, tz, 'M'));
+    var y = Utilities.formatDate(date, tz, 'yyyy');
     var s = Number(season) || (m <= 2 ? 1 : m <= 5 ? 2 : m <= 8 ? 3 : m <= 11 ? 4 : 5);
-    var no = ('00' + count[model]).slice(-3);
-    return [model + '-' + Utilities.formatDate(date, tz, 'ddMMyy') + '-' + s + '-' + no + '-' + pnOwnerCode_(owner)];
+    var datePart = Utilities.formatDate(date, tz, 'dd') + (monthLetter[m - 1] || '') + (yearNo[y] || String(Number(y) - 2025));
+    return [pnConsonants_(owner).slice(0, 3) + datePart + s + pnConsonants_(product) + String(id === '' ? '' : id)];
   });
+}
+
+// Только согласные латиницей, заглавными (Sardor → SRDR, Denimé → DNM, Азиз → ZZ)
+function pnConsonants_(s) {
+  return pnLatin_(s).replace(/[^A-Z]/g, '').replace(/[AEIOU]/g, '');
 }
 
 // Латиница заглавными: снимает ударения (é → E), переводит кириллицу (рус./узб.) в латиницу
@@ -734,12 +740,4 @@ function pnLatin_(s) {
     'Ш':'SH','Щ':'SH','Ъ':'','Ы':'I','Ь':'','Э':'E','Ю':'YU','Я':'YA' };
   return String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[Ѐ-ӿ]/g, function (c) { return map[c] !== undefined ? map[c] : ''; });
-}
-
-// Имя → 3 буквы: первая буква + согласные (Sardor → SRD, Danya → DNY, Азиз → AZZ)
-function pnOwnerCode_(name) {
-  var n = pnLatin_(name).replace(/[^A-Z]/g, '');
-  var code = n.charAt(0) + n.slice(1).replace(/[AEIOU]/g, '');
-  if (code.length < 3) code = (code + n.slice(1)).slice(0, 3);
-  return (code + 'XXX').slice(0, 3);
 }
