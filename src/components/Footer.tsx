@@ -348,7 +348,7 @@ export function Footer() {
             ))}
           </p>
         </div>
-        <div className="hidden lg:flex pt-5 pb-8 flex-wrap gap-x-4 gap-y-1.5 font-sans text-[10px] sm:text-[11px] text-mist">
+        <div className="hidden lg:flex py-4 flex-wrap gap-x-4 gap-y-1.5 font-sans text-[10px] sm:text-[11px] text-mist">
           {items.map((i) => (
             <span key={i.label} className="whitespace-nowrap">
               {i.label}:{' '}
