@@ -50,8 +50,41 @@
   .cursor-pn-zoom {
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' stroke-linecap='round'%3E%3Cg stroke='%23E3E3E0' stroke-width='2.4' stroke-opacity='.85'%3E%3Ccircle cx='12' cy='12' r='7.5' fill='none'/%3E%3Cpath d='M17.5 17.5L25 25M12 8.5v7M8.5 12h7' fill='none'/%3E%3C/g%3E%3Cg stroke='%231A2540' stroke-width='1.2'%3E%3Ccircle cx='12' cy='12' r='7.5' fill='none'/%3E%3Cpath d='M17.5 17.5L25 25M12 8.5v7M8.5 12h7' fill='none'/%3E%3C/g%3E%3C/svg%3E") 12 12, zoom-in;
   }
-  .link-u {
-    @apply underline-offset-4 decoration-1 hover:underline;
+  /* Подчёркивание вытягивается слева направо (как у ERD). u-grow — то же внутри .group (футер) */
+  .link-u,
+  .u-grow {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    padding-bottom: 2px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 0.2s cubic-bezier(0.57, 0.06, 0.05, 0.95);
+  }
+  .link-u:hover,
+  .group:hover .u-grow {
+    background-size: 100% 1px;
+  }
+  /* Фото проявляются после загрузки (как у Maison Margiela) */
+  .pn-fade {
+    opacity: 0;
+    transform: scale(1.01);
+    transition: opacity 0.3s cubic-bezier(0, 0, 0.58, 1), transform 0.3s cubic-bezier(0, 0, 0.58, 1);
+  }
+  .pn-fade.is-loaded {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .link-u,
+    .u-grow,
+    .pn-fade {
+      transition: none;
+    }
+    .animate-page-in {
+      animation: none;
+    }
   }
   /* Главное действие: бордовая кнопка */
   .btn-ink {

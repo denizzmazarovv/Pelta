@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../context/LangContext';
 import { useCart } from '../context/CartContext';
 import { useCatalog } from '../context/CatalogContext';
@@ -28,6 +28,12 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
   const [slide, setSlide] = useState(0);
   const [added, setAdded] = useState(false);
   const startX = useRef<number | null>(null);
+  // Фото проявляются, когда загрузилось первое (как у Maison Margiela); из кэша — сразу
+  const firstImg = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (firstImg.current?.complete && firstImg.current.naturalWidth > 0) setReady(true);
+  }, []);
   const name = product[`name_${lang}`];
   const n = product.gallery.length;
   // На светлом фото кнопки тёмно-синие, на тёмном — светлые
@@ -74,9 +80,12 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
           startX.current = null;
         }}
       >
+        <div className={`absolute inset-0 pn-fade ${ready ? 'is-loaded' : ''}`}>
         {product.gallery.map((src, i) => (
           <img
             key={src + i}
+            ref={i === 0 ? firstImg : undefined}
+            onLoad={i === 0 ? () => setReady(true) : undefined}
             src={src}
             srcSet={srcSetFor(src)}
             sizes={srcSetFor(src) ? CARD_SIZES : undefined}
@@ -85,11 +94,12 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
             decoding="async"
             {...(eager && i === 0 ? { fetchpriority: 'high' } : {})}
             draggable={false}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ease-mm ${
               i === slide ? 'opacity-100' : 'opacity-0'
-            }`}
+            } ${n === 1 ? 'lg:group-hover:opacity-60' : ''}`}
           />
         ))}
+        </div>
 
       </div>
 

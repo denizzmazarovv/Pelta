@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { LangProvider } from './context/LangContext';
 import { CartProvider } from './context/CartContext';
 import { ProfileProvider } from './context/ProfileContext';
@@ -32,11 +32,18 @@ function AppContent() {
   useSeoHead(route, lang, route.name === 'product' ? find(route.id) : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // Переход на другую страницу — содержимое плавно проявляется (как у ERD). При первой загрузке — без анимации.
+  // Смена раздела каталога (фильтр) — та же страница, без анимации.
+  const pageKey = route.name === 'product' ? `product:${route.id}` : route.name;
+  const firstKey = useRef(pageKey);
+  const navigated = useRef(false);
+  if (pageKey !== firstKey.current) navigated.current = true;
+  const animate = navigated.current;
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header route={route} onMenu={() => setMenuOpen(true)} />
-      <main className="flex-1 pt-[calc(50px+env(safe-area-inset-top))]">
+      <main key={pageKey} className={`flex-1 pt-[calc(50px+env(safe-area-inset-top))] ${animate ? 'animate-page-in' : ''}`}>
         {route.name === 'catalog' && <CatalogPage category={route.category} />}
         {route.name === 'product' && <ProductPage id={route.id} />}
         {route.name === 'about' && <AboutPage />}

@@ -101,7 +101,7 @@ export function MenuDrawer({ open, onClose, route }: { open: boolean; onClose: (
                 onClose();
                 openRegister();
               }}
-              className="block link-u uppercase text-left">
+              className="block w-fit link-u uppercase text-left">
               {session ? profile?.name ? `${t('reg.hello')}, ${profile.name.split(' ')[0]}` : t('nav.account') : `${t('nav.signin')} / ${t('nav.signup')}`}
               {session && <TierBadge tier={roleOf(status)} className="ml-2" />}
             </button>
@@ -109,7 +109,7 @@ export function MenuDrawer({ open, onClose, route }: { open: boolean; onClose: (
 
           <Section title={t('menu.socials')}>
             {SOCIALS.map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="block link-u">
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="block w-fit link-u">
                 {s.label}
               </a>
             ))}

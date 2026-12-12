@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, ReactNode } from 'react';
 import { useLang } from '../context/LangContext';
 import { colorName, swatchBackground } from '../lib/products';
 import { Lightbox } from '../components/Lightbox';
+import { FadeImg } from '../components/FadeImg';
 import { useCart } from '../context/CartContext';
 import { useCatalog } from '../context/CatalogContext';
 import { Price } from '../components/Price';
@@ -162,7 +163,7 @@ export function ProductPage({ id }: { id: string }) {
                 className="w-full shrink-0 snap-center"
                 aria-label={alts[i]}
               >
-                <img
+                <FadeImg
                   src={src}
                   srcSet={srcSetFor(src)}
                   sizes={srcSetFor(src) ? PAGE_SIZES : undefined}
@@ -186,7 +187,7 @@ export function ProductPage({ id }: { id: string }) {
                 className="block w-full cursor-pn-zoom"
                 aria-label={alts[i]}
               >
-                <img
+                <FadeImg
                   src={src}
                   srcSet={srcSetFor(src)}
                   sizes={srcSetFor(src) ? PAGE_SIZES : undefined}

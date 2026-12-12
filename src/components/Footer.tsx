@@ -261,7 +261,7 @@ function FooterNav() {
                 <span className="lg:hidden"><Arrow size={7} /></span>
                 <span className="hidden lg:inline"><Arrow size={6} /></span>
               </span>
-              <span className="underline-offset-4 decoration-1 group-hover:underline">{l.label}</span>
+              <span className="u-grow">{l.label}</span>
             </a>
           </li>
         ))}

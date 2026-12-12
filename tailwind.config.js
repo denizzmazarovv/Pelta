@@ -34,10 +34,16 @@ export default {
         slideLeft: { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'translateX(0)' } },
         slideRight: { '0%': { transform: 'translateX(100%)' }, '100%': { transform: 'translateX(0)' } },
       },
+      // Движение как у Maison Margiela (быстро, плавное замедление) и ERD (страницы, подчёркивание)
+      transitionTimingFunction: {
+        mm: 'cubic-bezier(0, 0, .58, 1)',
+        erd: 'cubic-bezier(.57, .06, .05, .95)',
+      },
       animation: {
-        'fade-in': 'fadeIn .35s ease-out both',
-        'slide-left': 'slideLeft .35s cubic-bezier(.2,.8,.2,1) both',
-        'slide-right': 'slideRight .35s cubic-bezier(.2,.8,.2,1) both',
+        'fade-in': 'fadeIn .25s cubic-bezier(0,0,.58,1) both',
+        'slide-left': 'slideLeft .3s cubic-bezier(0,0,.58,1) both',
+        'slide-right': 'slideRight .3s cubic-bezier(0,0,.58,1) both',
+        'page-in': 'fadeIn .5s cubic-bezier(.57,.06,.05,.95) both',
       },
     },
   },
