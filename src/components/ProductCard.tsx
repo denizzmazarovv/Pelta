@@ -52,7 +52,17 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
   }
 
   return (
-    <div className="group relative bg-paper">
+    <div
+      className="group relative bg-paper"
+      // Мышь навели на товар — показываем второе фото (если есть), увели — снова первое.
+      // Только мышь: на телефоне касание открывает товар, фото листаются свайпом.
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse' && n > 1) setSlide((s) => (s === 0 ? 1 : s));
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') setSlide(0);
+      }}
+    >
     <a href={href.product(product.id)} className="block" aria-label={name}>
       <div
         className="relative aspect-[7/9] bg-photo overflow-hidden"
