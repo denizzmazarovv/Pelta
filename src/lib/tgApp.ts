@@ -80,10 +80,10 @@ export function startTelegramApp() {
     tgApp.ready();
     tgApp.expand();
     if (atLeast('6.1')) {
-      tgApp.setHeaderColor?.('#E3E3E0');
-      tgApp.setBackgroundColor?.('#E3E3E0');
+      tgApp.setHeaderColor?.('#FFFFFF');
+      tgApp.setBackgroundColor?.('#FFFFFF');
     }
-    if (atLeast('7.10')) tgApp.setBottomBarColor?.('#E3E3E0');
+    if (atLeast('7.10')) tgApp.setBottomBarColor?.('#FFFFFF');
     // Прокрутка страницы вниз не должна закрывать магазин
     if (atLeast('7.7')) tgApp.disableVerticalSwipes?.();
   } catch {

@@ -69,7 +69,7 @@ export function Lightbox({
   }
 
   return (
-    <div className="fixed inset-0 z-[150] bg-paper animate-fade-in" role="dialog" aria-modal="true" aria-label={name}>
+    <div className="fixed inset-0 z-[150] bg-photo animate-fade-in" role="dialog" aria-modal="true" aria-label={name}>
       {/* Левая полоса: точки (подписи — у каждого фото) */}
       <div className="absolute left-0 top-0 w-10 z-10 flex flex-col items-center py-4 select-none">
         <div className="flex flex-col gap-1.5" aria-hidden={images.length < 2}>

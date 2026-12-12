@@ -170,7 +170,7 @@ export function ProductPage({ id }: { id: string }) {
                   loading={i === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                   {...(i === 0 ? { fetchpriority: 'high' } : {})}
-                  className="w-full aspect-[4/5] object-cover"
+                  className="w-full aspect-[4/5] object-cover bg-photo"
                 />
               </button>
             ))}
@@ -193,7 +193,7 @@ export function ProductPage({ id }: { id: string }) {
                   alt={alts[i]}
                   loading="lazy"
                   decoding="async"
-                  className="w-full aspect-[4/5] object-cover bg-paper"
+                  className="w-full aspect-[4/5] object-cover bg-photo"
                 />
               </button>
             ))}

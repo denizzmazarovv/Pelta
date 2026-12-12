@@ -55,7 +55,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
     <div className="group relative bg-paper">
     <a href={href.product(product.id)} className="block" aria-label={name}>
       <div
-        className="relative aspect-[7/9] bg-paper overflow-hidden"
+        className="relative aspect-[7/9] bg-photo overflow-hidden"
         onTouchStart={(e) => (startX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (startX.current === null) return;
