@@ -19,7 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / 'public'
 OUT = PUBLIC / 'images' / 'share'
-BG = (227, 227, 224)  # photo #E3E3E0 — серый фон под фото товаров
+BG = (255, 255, 255)  # белый фон, как под фото на сайте
 SIZES = {'1x1': (1200, 1200), '4x3': (1200, 900), '16x9': (1200, 675)}
 FILL = 0.84  # доля холста, которую занимает изделие
 

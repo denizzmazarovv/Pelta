@@ -187,7 +187,7 @@ function Newsletter() {
           <button
             type="submit"
             disabled={state === 'busy'}
-            className="w-9 h-9 lg:w-6 lg:h-6 shrink-0 border border-mist/70 text-paper flex items-center justify-center hover:bg-paper hover:border-paper hover:text-navy transition-colors disabled:opacity-50"
+            className="w-9 h-9 lg:w-6 lg:h-6 shrink-0 bg-burgundy border border-burgundy text-white flex items-center justify-center hover:bg-burgundy-deep hover:border-burgundy-deep transition-colors disabled:opacity-50"
             aria-label={t('contact.send')}
           >
             <span className="lg:hidden"><Arrow size={11} /></span>
@@ -247,7 +247,7 @@ function FooterNav() {
   const { categories } = useCatalog();
   const col = (title: string, links: { label: string; to: string; external?: boolean }[]) => (
     <div>
-      <h3 className="font-display uppercase text-[15px] lg:text-[13px] leading-none mb-1.5 lg:mb-4 text-paper">{title}</h3>
+      <h3 className="font-display font-semibold uppercase tracking-[0.02em] text-[15px] lg:text-[13px] leading-none mb-1.5 lg:mb-4 text-paper">{title}</h3>
       <ul className="lg:space-y-[7px] font-display uppercase text-[14px] lg:text-[11.5px] leading-tight text-mist">
         {links.map((l) => (
           <li key={l.label} className="pl-4 lg:pl-1 py-[5px] lg:py-0">
@@ -257,7 +257,7 @@ function FooterNav() {
               className="group inline-flex items-center lg:items-start gap-2.5 lg:gap-2 hover:text-paper transition-colors"
               {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              <span className="opacity-60 group-hover:opacity-100 shrink-0 lg:mt-[1px] flex transition-opacity">
+              <span className="opacity-60 group-hover:opacity-100 group-hover:text-burgundy-light shrink-0 lg:mt-[1px] flex transition-[opacity,color]">
                 <span className="lg:hidden"><Arrow size={7} /></span>
                 <span className="hidden lg:inline"><Arrow size={6} /></span>
               </span>
@@ -306,16 +306,16 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-navy text-mist border-t-[3px] border-burgundy">
+    <footer className="bg-ink text-mist border-t-[3px] border-burgundy">
       <div className="flex flex-col-reverse lg:flex-row lg:justify-between gap-7 lg:gap-10 px-4 sm:px-5 pt-6 pb-6 lg:pb-9">
         <FooterNav />
         <div className="w-full sm:w-[400px] shrink-0">
           <Newsletter />
         </div>
       </div>
-      <div className="px-4 sm:px-5 pb-safe">
+      <div className="bg-navy px-4 sm:px-5 pb-safe">
         {/* Телефон: как у Maison Margiela — ©, ссылки через запятую с подчёркиванием, реквизиты строками */}
-        <div className="lg:hidden border-t border-mist/25 pt-4 pb-7 space-y-3 font-sans text-[12.5px] leading-[1.6] text-mist">
+        <div className="lg:hidden pt-5 pb-7 space-y-3 font-sans text-[12.5px] leading-[1.6] text-mist">
           <p>
             © {year} Pelta Nera. {t('footer.rights')}
           </p>
@@ -348,7 +348,7 @@ export function Footer() {
             ))}
           </p>
         </div>
-        <div className="hidden lg:flex border-t border-mist/25 pt-4 pb-8 flex-wrap gap-x-4 gap-y-1.5 font-sans text-[10px] sm:text-[11px] text-mist">
+        <div className="hidden lg:flex pt-5 pb-8 flex-wrap gap-x-4 gap-y-1.5 font-sans text-[10px] sm:text-[11px] text-mist">
           {items.map((i) => (
             <span key={i.label} className="whitespace-nowrap">
               {i.label}:{' '}
