@@ -51,6 +51,8 @@ export type Product = {
   featured: boolean;
   /** Закрытый товар: виден только клиентам с нужным уровнем или ролью. */
   exclusive?: boolean;
+  /** Нет в наличии (Sold out): виден в каталоге, но купить нельзя. В базе у товара active = false. */
+  soldOut?: boolean;
   /** Фото на прозрачном/светлом фоне: кнопки поверх фото — тёмно-синие. */
   onLight?: boolean;
   /** Отдельные фото на прозрачном/светлом фоне (кнопки на них тоже тёмно-синие). */
@@ -85,9 +87,9 @@ export const products: Product[] = [
   {
     id: 'ch-01',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Denimé',
-    name_uz: 'Denimé kartxolderi',
-    name_en: 'Denimé Cardholder',
+    name_ru: 'Denimé',
+    name_uz: 'Denimé',
+    name_en: 'Denimé',
     desc_ru: '• Внутренняя часть кармана выполнена из денима.\n• Открытая задняя часть дополнена кожей.',
     desc_uz: '• Cho‘ntakning ichki qismi denimdan ishlangan.\n• Ochiq orqa qismi charm bilan to‘ldirilgan.',
     desc_en: '• The inside of the pocket is made of denim.\n• The open back is finished with leather.',
@@ -109,9 +111,9 @@ export const products: Product[] = [
   {
     id: 'ch-03',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Pinturá',
-    name_uz: 'Pinturá kartxolderi',
-    name_en: 'Pinturá Cardholder',
+    name_ru: 'Pinturá',
+    name_uz: 'Pinturá',
+    name_en: 'Pinturá',
     desc_ru: '• Двухслойная конструкция из кожи.\n• Декоративная роспись с разноцветными акцентами.',
     desc_uz: '• Ikki qatlamli charm konstruksiya.\n• Rang-barang urg‘uli bezak bo‘yoq.',
     desc_en: '• Two-layer leather construction.\n• Decorative painting with multicoloured accents.',
@@ -134,9 +136,9 @@ export const products: Product[] = [
   {
     id: 'ch-05',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Indigó',
-    name_uz: 'Indigó kartxolderi',
-    name_en: 'Indigó Cardholder',
+    name_ru: 'Indigó',
+    name_uz: 'Indigó',
+    name_en: 'Indigó',
     desc_ru: '• Сочетание денима и натуральной кожи.\n• Контрастная отделка и аккуратная строчка.',
     desc_uz: '• Denim va tabiiy charm uyg‘unligi.\n• Kontrast pardoz va puxta chok.',
     desc_en: '• Denim combined with genuine leather.\n• Contrasting trim and neat stitching.',
@@ -159,9 +161,9 @@ export const products: Product[] = [
   {
     id: 'ch-06',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Accentó',
-    name_uz: 'Accentó kartxolderi',
-    name_en: 'Accentó Cardholder',
+    name_ru: 'Accentó',
+    name_uz: 'Accentó',
+    name_en: 'Accentó',
     desc_ru: '• Двухслойная конструкция из кожи.\n• Минималистичный дизайн с контрастной красной строчкой.',
     desc_uz: '• Ikki qatlamli charm konstruksiya.\n• Qizil kontrast chokli minimalistik dizayn.',
     desc_en: '• Two-layer leather construction.\n• Minimalist design with contrasting red stitching.',
@@ -185,9 +187,9 @@ export const products: Product[] = [
   {
     id: 'ch-04',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Tiffaniá',
-    name_uz: 'Tiffaniá kartxolderi',
-    name_en: 'Tiffaniá Cardholder',
+    name_ru: 'Tiffaniá',
+    name_uz: 'Tiffaniá',
+    name_en: 'Tiffaniá',
     desc_ru: '• Однослойная конструкция из кожи.\n• Лаконичный дизайн в цвете Tiffany.',
     desc_uz: '• Bir qatlamli charm konstruksiya.\n• Tiffany rangidagi lakonik dizayn.',
     desc_en: '• Single-layer leather construction.\n• A clean, simple design in Tiffany blue.',
@@ -210,9 +212,9 @@ export const products: Product[] = [
   {
     id: 'ch-09',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Venitagé',
-    name_uz: 'Venitagé kartxolderi',
-    name_en: 'Venitagé Cardholder',
+    name_ru: 'Venitagé',
+    name_uz: 'Venitagé',
+    name_en: 'Venitagé',
     desc_ru: '• Однослойная конструкция из кожи.\n• Лицевая сторона сочетает натуральную кожу и деним.',
     desc_uz: '• Bir qatlamli charm konstruksiya.\n• Old tomoni tabiiy charm va denimni uyg‘unlashtiradi.',
     desc_en: '• Single-layer leather construction.\n• The front combines genuine leather and denim.',
@@ -235,9 +237,9 @@ export const products: Product[] = [
   {
     id: 'ch-08',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Atrevidó',
-    name_uz: 'Atrevidó kartxolderi',
-    name_en: 'Atrevidó Cardholder',
+    name_ru: 'Atrevidó',
+    name_uz: 'Atrevidó',
+    name_en: 'Atrevidó',
     desc_ru: '• Светлая кожа.\n• Контрастная красная строчка по периметру.',
     desc_uz: '• Och rangli charm.\n• Perimetr bo‘ylab qizil kontrast chok.',
     desc_en: '• Light leather.\n• Contrasting red stitching around the edge.',
@@ -260,9 +262,9 @@ export const products: Product[] = [
   {
     id: 'ch-07',
     category: 'cardholder',
-    name_ru: 'Кардхолдер Principá',
-    name_uz: 'Principá kartxolderi',
-    name_en: 'Principá Cardholder',
+    name_ru: 'Principá',
+    name_uz: 'Principá',
+    name_en: 'Principá',
     desc_ru: '• Коричневая кожа.\n• Контрастная синяя строчка.\n• Фирменное тиснение на лицевой стороне.',
     desc_uz: '• Jigarrang charm.\n• Ko‘k kontrast chok.\n• Old tomonida brend bo‘rtma belgisi.',
     desc_en: '• Brown leather.\n• Contrasting blue stitching.\n• Signature embossing on the front.',
@@ -281,6 +283,7 @@ export const products: Product[] = [
     // Размеры и вес примерные — уточните
     specs: { material: 'product.material_value', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
     featured: true,
+    soldOut: true,
   },
 ];
 

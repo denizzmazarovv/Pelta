@@ -84,13 +84,16 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
       </div>
 
       <div className="px-[15px] pt-[14px] pb-[34px] min-h-[96px]">
-        <h3 className="font-display uppercase text-[13px] sm:text-[14px] leading-tight text-ink/85 group-hover:text-ink">
+        <h3 className="font-display font-semibold uppercase text-[13px] sm:text-[14px] leading-tight tracking-[0.02em] text-ink">
           {name}
         </h3>
-        <p className="font-mono text-[12px] text-mute mt-[3px]"><Price {...priceOf(product)} /></p>
+        <p className="font-mono text-[12px] text-mute mt-[3px]">
+          {product.soldOut ? <span className="uppercase tracking-[0.06em]">{t('product.sold_out')}</span> : <Price {...priceOf(product)} />}
+        </p>
       </div>
     </a>
       <div className="absolute inset-x-0 top-0 aspect-[7/9] pointer-events-none [&>*]:pointer-events-auto">
+        {!product.soldOut && (
         <button
           onClick={quickAdd}
           className={`absolute top-3 right-3 w-8 h-8 flex items-center justify-center ${fg} transition-transform duration-300 hover:rotate-45 ${
@@ -101,6 +104,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
         >
           <Mark size={18} />
         </button>
+        )}
 
         {n > 1 && (
           <>

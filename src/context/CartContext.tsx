@@ -73,7 +73,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const out: CartItem[] = [];
     for (const s of saved) {
       const product = find(s.productId);
-      if (product && product.colors[s.colorIndex]) out.push({ id: s.id, product, colorIndex: s.colorIndex, quantity: s.quantity });
+      // Sold out — в корзине не держим (база такой заказ всё равно не примет)
+      if (product && !product.soldOut && product.colors[s.colorIndex]) out.push({ id: s.id, product, colorIndex: s.colorIndex, quantity: s.quantity });
     }
     return out;
   }, [saved, find]);
@@ -85,6 +86,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [ready, items]);
 
   function add(product: Product, colorIndex: number, quantity = 1) {
+    if (product.soldOut) return;
     const id = `${product.id}-${colorIndex}`;
     setSaved((prev) => {
       const existing = prev.find((i) => i.id === id);

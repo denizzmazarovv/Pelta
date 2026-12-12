@@ -264,6 +264,11 @@ export const plainDesc = (p: Product, lang: Lang) =>
     .filter(Boolean)
     .join(' ');
 
+/** Название для Google и Merchant: заголовок из productSeo.ts без « — Pelta Nera» (там есть слово «кардхолдер») */
+export function searchName(p: Product, lang: Lang): string {
+  return productTitle(p, lang).replace(new RegExp(`\\s*[—–-]\\s*${BRAND}$`), '').trim() || p[`name_${lang}`];
+}
+
 /** Заголовок товара для Google */
 export function productTitle(p: Product, lang: Lang): string {
   return PRODUCT_SEO[p.id]?.[lang]?.title ?? `${p[`name_${lang}`]} — ${BRAND}`;
@@ -318,7 +323,7 @@ function productLd(p: Product, lang: Lang, path: string) {
   return {
     '@type': 'Product',
     '@id': abs(path) + '#product',
-    name: p[`name_${lang}`],
+    name: searchName(p, lang),
     description: plainDesc(p, lang),
     url: abs(path),
     sku: p.id,
@@ -332,7 +337,7 @@ function productLd(p: Product, lang: Lang, path: string) {
       url: abs(path),
       priceCurrency: 'UZS',
       price: p.price,
-      availability: AVAILABILITY,
+      availability: p.soldOut ? 'https://schema.org/OutOfStock' : AVAILABILITY,
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@id': `${SITE}/#organization` },
       hasMerchantReturnPolicy: RETURN_POLICY,

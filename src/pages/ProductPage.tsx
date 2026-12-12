@@ -132,9 +132,15 @@ export function ProductPage({ id }: { id: string }) {
 
   const actions = (
     <div className="mt-8 lg:mt-0 space-y-2 max-w-[360px]">
-      <button onClick={addToBag} className="btn-ink !h-9 !text-[12px]">
-        {added ? t('product.added') : t('product.add')}
-      </button>
+      {product.soldOut ? (
+        <button type="button" disabled aria-disabled="true" className="btn-ink !h-9 !text-[12px] opacity-45 cursor-not-allowed">
+          {t('product.sold_out')}
+        </button>
+      ) : (
+        <button onClick={addToBag} className="btn-ink !h-9 !text-[12px]">
+          {added ? t('product.added') : t('product.add')}
+        </button>
+      )}
       <a href={CONTACTS.telegramHref} target="_blank" rel="noopener noreferrer" className="btn-line !h-9 !text-[12px]">
         {t('product.ask')}
       </a>
@@ -203,7 +209,7 @@ export function ProductPage({ id }: { id: string }) {
             }`}
           >
             <div className="max-w-[500px] lg:flex-1 lg:min-h-0 lg:overflow-y-auto hide-scrollbar">
-              <h1 className="font-mono text-[20px] text-ink">{name}</h1>
+              <h1 className="font-mono font-semibold text-[20px] text-ink">{name}</h1>
               <p className="pl-[14px] mt-6 lg:mt-3 font-mono text-[13px] leading-[1.7] text-ink/85 whitespace-pre-line">{desc}</p>
 
               <Block title={t('product.price')}>
