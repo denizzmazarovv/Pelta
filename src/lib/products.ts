@@ -95,7 +95,7 @@ export const products: Product[] = [
     desc_en: '• The inside of the pocket is made of denim.\n• The open back is finished with leather.',
     price: 777000,
     image: '/images/products/nera-denim-cardholder-studio.webp',
-    gallery: ['/images/products/nera-denim-cardholder-studio.webp'],
+    gallery: ['/images/products/nera-denim-cardholder-studio.webp', '/images/products/nera-denim-cardholder-front.webp'],
     onLight: true,
     colors: [
       {
@@ -245,7 +245,7 @@ export const products: Product[] = [
     desc_en: '• Light leather.\n• Contrasting red stitching around the edge.',
     price: 666000,
     image: '/images/products/paxta-ivory-leather-cardholder-front.webp',
-    gallery: ['/images/products/paxta-ivory-leather-cardholder-front.webp', '/images/products/paxta-ivory-leather-cardholder-angle.webp', '/images/products/paxta-ivory-leather-cardholder-side.webp'],
+    gallery: ['/images/products/paxta-ivory-leather-cardholder-front.webp', '/images/products/paxta-ivory-leather-cardholder-open.webp', '/images/products/paxta-ivory-leather-cardholder-angle.webp', '/images/products/paxta-ivory-leather-cardholder-side.webp'],
     onLight: true,
     colors: [
       {
