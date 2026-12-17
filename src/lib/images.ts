@@ -26,6 +26,8 @@ const RESPONSIVE: Record<string, number> = {
   '/images/products/paxta-ivory-leather-cardholder-open.webp': 1400,
   '/images/products/nera-denim-cardholder-front.webp': 1400,
   '/images/products/vintage-denim-cardholder-front.webp': 1400,
+  '/images/products/tricolor-turquoise-leather-cardholder-front.webp': 1400,
+  '/images/products/tricolor-turquoise-leather-cardholder-open.webp': 1400,
 };
 
 /** srcset для фото (или undefined, если уменьшенной копии нет) */

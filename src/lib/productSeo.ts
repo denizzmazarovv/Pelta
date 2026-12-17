@@ -185,4 +185,33 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       alts: ['Venitagé cardholder in washed denim with a brown leather top and an embossed mark'],
     },
   },
+  'ch-10': {
+    ru: {
+      title: 'Кардхолдер Tricolór из бирюзовой кожи — Pelta Nera',
+      description:
+        'Кардхолдер Tricolór ручной работы: три слоя натуральной кожи — чёрный, светлый и бирюзовый, тиснение Pelta Nera. Ташкент, доставка по Узбекистану.',
+      alts: [
+        'Кардхолдер Tricolór из бирюзовой, светлой и чёрной кожи с тиснением Pelta Nera, вид спереди',
+        'Кардхолдер Tricolór открыт: отделения для карт',
+      ],
+    },
+    uz: {
+      title: 'Tricolór kartxolderi, feruza charm — Pelta Nera',
+      description:
+        'Qo‘lda ishlangan Tricolór kartxolderi: uch qatlam tabiiy charm — qora, och rangli va feruza, Pelta Nera bo‘rtma belgisi. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
+      alts: [
+        'Feruza, och rangli va qora charmdan Pelta Nera belgili Tricolór kartxolderi, old tomondan',
+        'Tricolór kartxolderi ochiq: karta bo‘limlari',
+      ],
+    },
+    en: {
+      title: 'Tricolór Turquoise Leather Cardholder — Pelta Nera',
+      description:
+        'A handmade Tricolór cardholder: three layers of genuine leather in black, cream and turquoise with an embossed Pelta Nera mark. Tashkent, delivery across Uzbekistan.',
+      alts: [
+        'Tricolór cardholder in turquoise, cream and black leather with an embossed Pelta Nera mark, front view',
+        'Tricolór cardholder open, showing the card slots',
+      ],
+    },
+  },
 };

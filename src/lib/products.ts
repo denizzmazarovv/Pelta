@@ -260,6 +260,31 @@ export const products: Product[] = [
     featured: true,
   },
   {
+    id: 'ch-10',
+    category: 'cardholder',
+    name_ru: 'Tricolór',
+    name_uz: 'Tricolór',
+    name_en: 'Tricolór',
+    desc_ru: '• Три слоя кожи: чёрный, светлый и бирюзовый.\n• Светлая контрастная строчка и тиснение Pelta Nera.',
+    desc_uz: '• Uch qatlam charm: qora, och rangli va feruza.\n• Och rangli kontrast chok va Pelta Nera bo‘rtma belgisi.',
+    desc_en: '• Three layers of leather: black, cream and turquoise.\n• Light contrast stitching and an embossed Pelta Nera mark.',
+    price: 666000,
+    image: '/images/products/tricolor-turquoise-leather-cardholder-front.webp',
+    gallery: ['/images/products/tricolor-turquoise-leather-cardholder-front.webp', '/images/products/tricolor-turquoise-leather-cardholder-open.webp'],
+    onLight: true,
+    colors: [
+      {
+        id: 'turquoise-cream-black',
+        colorKey: 'product.color_default',
+        swatch: ['#2a9a98', '#ddd0a4', '#141416'],
+        name: { ru: 'Бирюзовая, светлая и чёрная кожа', uz: 'Feruza, och rangli va qora charm', en: 'Turquoise, cream and black leather' },
+      },
+    ],
+    // Размеры и вес примерные — уточните
+    specs: { material: 'product.material_value', dimensions: '105 × 75 × 8 mm', weight: '45 g', handmade: true },
+    featured: true,
+  },
+  {
     id: 'ch-07',
     category: 'cardholder',
     name_ru: 'Principá',
