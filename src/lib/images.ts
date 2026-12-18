@@ -11,7 +11,8 @@ import { PRODUCT_SEO } from './productSeo';
  */
 const RESPONSIVE: Record<string, number> = {
   '/images/products/nera-denim-cardholder-studio.webp': 1400,
-  '/images/products/paint-h-cardholder.webp': 1400,
+  '/images/products/paint-h-cardholder-front.webp': 1400,
+  '/images/products/paint-h-cardholder-open.webp': 1400,
   '/images/products/firuza-turquoise-leather-cardholder-front.webp': 1400,
   '/images/products/firuza-turquoise-leather-cardholder-open.webp': 1400,
   '/images/products/indigo-denim-cardholder-front.webp': 1400,

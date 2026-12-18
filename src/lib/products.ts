@@ -118,8 +118,8 @@ export const products: Product[] = [
     desc_uz: '• Ikki qatlamli charm konstruksiya.\n• Rang-barang urg‘uli bezak bo‘yoq.',
     desc_en: '• Two-layer leather construction.\n• Decorative painting with multicoloured accents.',
     price: 666000,
-    image: '/images/products/paint-h-cardholder.webp',
-    gallery: ['/images/products/paint-h-cardholder.webp'],
+    image: '/images/products/paint-h-cardholder-front.webp',
+    gallery: ['/images/products/paint-h-cardholder-front.webp', '/images/products/paint-h-cardholder-open.webp'],
     onLight: true,
     colors: [
       {

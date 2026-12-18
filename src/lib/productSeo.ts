@@ -38,19 +38,28 @@ export const PRODUCT_SEO: Record<string, Partial<Record<Lang, ProductSeoText>>> 
       title: 'Кардхолдер Pinturá с ручной росписью — Pelta Nera',
       description:
         'Кардхолдер Pinturá в форме буквы H из натуральной кожи, вручную расписанный брызгами краски. Каждый экземпляр уникален. Ташкент, доставка по Узбекистану.',
-      alts: ['Кардхолдер Pinturá в форме буквы H, расписанный брызгами красной, синей, белой и коричневой краски'],
+      alts: [
+        'Кардхолдер Pinturá в форме буквы H, расписанный брызгами красной, синей, белой и коричневой краски',
+        'Кардхолдер Pinturá: открытый кармашек с тёмно-синей подкладкой и красная строчка',
+      ],
     },
     uz: {
       title: 'Pinturá kartxolderi, qo‘lda bo‘yalgan — Pelta Nera',
       description:
         'H harfi shaklidagi tabiiy charm Pinturá kartxolderi, qo‘lda bo‘yalgan. Har bir nusxa betakror. Toshkent, O‘zbekiston bo‘ylab yetkazib berish.',
-      alts: ['Qizil, ko‘k, oq va jigarrang bo‘yoq sachratqilari bilan bo‘yalgan H shaklidagi Pinturá kartxolderi'],
+      alts: [
+        'Qizil, ko‘k, oq va jigarrang bo‘yoq sachratqilari bilan bo‘yalgan H shaklidagi Pinturá kartxolderi',
+        'Pinturá kartxolderi: to‘q ko‘k astarli ochiq cho‘ntak va qizil chok',
+      ],
     },
     en: {
       title: 'Pinturá Hand-Painted Leather Cardholder — Pelta Nera',
       description:
         'An H-shaped genuine leather cardholder, hand-painted with splashes of colour. Every piece is one of a kind. Tashkent, delivery across Uzbekistan.',
-      alts: ['H-shaped Pinturá cardholder hand-painted with red, blue, white and brown splashes'],
+      alts: [
+        'H-shaped Pinturá cardholder hand-painted with red, blue, white and brown splashes',
+        'Pinturá cardholder: open pocket with a navy lining and red stitching',
+      ],
     },
   },
   'ch-04': {
